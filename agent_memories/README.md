@@ -1,5 +1,13 @@
 # Agent Memories
 
+- [Frontend validation gates](99-frontend-validation-gates/implementation.md): shared local/CI suite manifest, strict required-case execution, pinned MCP project gate, snapshot freshness and explicitly approved remote main protection.
+
+- [Combined backend/frontend release](98-combined-release/release.md): ordered patch rollout, complete frontend commit gate, actual production deployment and copy-only rollback evidence.
+
+- [npm install-script approvals](repo/npm-install-scripts.md): pinned frontend/backend installer decisions, npm 11 compatibility and Puppeteer cache diagnostics.
+
+- [Discussion refresh motion](65-ui-layout-redesign/discussion-refresh-motion.md): static notice discussion refresh icon, single mouse-hover turn, no loading-state replay, reduced-motion/touch regressions and release proof.
+
 ## Crawling legal notice
 
 - [Research and implementation](96-crawling-legal-notice/research-and-implementation.md): source-backed legal notice, bill/public-domain distinction, search fair-use limits and unverified operational claims.
@@ -7,6 +15,7 @@
 
 - [Search Console revalidation](92-sitemap-indexing-investigation/search-console-validation.md): all nine reasons reviewed; seven validations started for7,591 affected URLs;47 sitemap children processed successfully by Google, with22,748 discovered URLs and explicit sample/indexing limits.
 
+- [Sitemap edge cache](92-sitemap-indexing-investigation/edge-cache-release.md): verified Pages rule-based XML caching, residual one-hour TTL, CPU-attribution limits and release verification.
 - [Sitemap fetch and indexing decline investigation](92-sitemap-indexing-investigation/findings.md): shared sitemap-bot quota failure, confirmed backend Bot Fight challenge, authenticated-origin deployment with protection retained, complete snapshot delivery, Workers redirect correction, successful Google live fetch / sitemap resubmission, and native retryable transport-failure reproduction/recovery with historical-attribution limits.
 
 
