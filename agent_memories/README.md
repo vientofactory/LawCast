@@ -1,5 +1,7 @@
 # Agent Memories
 
+- [SSR release and production verification](17-ssr-payload-minimization/release-verification-20261201.md): frontend3.3.9/MCP0.1.8 releases, complete1436-case gate, real payload/cache/GSC proof, actual root deployments and unproven production CPU/TTFB savings.
+
 - [Frontend validation gates](99-frontend-validation-gates/implementation.md): shared local/CI suite manifest, strict required-case execution, pinned MCP project gate, snapshot freshness and explicitly approved remote main protection.
 
 - [Combined backend/frontend release](98-combined-release/release.md): ordered patch rollout, complete frontend commit gate, actual production deployment and copy-only rollback evidence.
@@ -13,6 +15,8 @@
 - [Research and implementation](96-crawling-legal-notice/research-and-implementation.md): source-backed legal notice, bill/public-domain distinction, search fair-use limits and unverified operational claims.
 
 
+- [December Search Console reaudit](92-sitemap-indexing-investigation/reaudit-20261201.md): all nine reasons and 3,591 exported examples reconciled, 48 current sitemap children and 23,042 unique notices checked, two successful Google live tests, failed NOINDEX validation, partial index recovery and residual template-query indexing. Cloudflare follow-up confirms Workers Free, 4,332 recent CPU-limit failures, correct cache boundaries but sparse detail-HTML reuse, and unchanged production settings.
+- [Production cache reinforcement](92-sitemap-indexing-investigation/cache-reinforcement-20261201.md): ruleset 47 applies 300-second public HTML, legal-page eligibility and clearance-only/query-coalesced sitemap caching; 25 paired traces, private/error isolation, Age 163 HIT and independent-copy rollback preserve the original boundaries.
 - [Search Console revalidation](92-sitemap-indexing-investigation/search-console-validation.md): all nine reasons reviewed; seven validations started for7,591 affected URLs;47 sitemap children processed successfully by Google, with22,748 discovered URLs and explicit sample/indexing limits.
 
 - [Sitemap edge cache](92-sitemap-indexing-investigation/edge-cache-release.md): verified Pages rule-based XML caching, residual one-hour TTL, CPU-attribution limits and release verification.
@@ -202,6 +206,8 @@ agent_memories/
 
 ### `05-webpush-failure-cleanup-audit/` — 웹푸시 실패 처리/정리 크론 감사
 
+- [Expired subscription recovery](05-webpush-failure-cleanup-audit/push-subscription-recovery.md): confirmed production FCM 410, provider-invalid endpoint reuse, atomic renewal preserving discussion bindings, endpoint-scoped delivery bookkeeping and local regression/rollback evidence.
+
 - **bug-investigation-findings.md**: 웹푸시 전송 실패 예외 처리와 삭제 마킹→정리 크론 데이터 흐름 감사. (1) 일시 오류(429/5xx/네트워크) 누적만으로 구독을 무효화·즉시 삭제하던 명세 위반 수정 — 404/410에서만 무효화(RFC 8030/FCM/autopush 기준). (2) 웹훅 정리 크론의 게이트 조건(30일 카운터)과 삭제 조건(14일) 불일치로 삭제 마킹된 웹훅이 2배 늦게 정리되던 버그 수정. 실제 sqlite 데이터 플로우 회귀 테스트 추가 및 사전 패치 코드에서 실패함을 확인.
 
 ### `06-semantic-search-side-project/` — 시맨틱 검색 사이드 프로젝트
@@ -308,6 +314,10 @@ agent_memories/
 - **plan.md**: Notion 데이터베이스 필드 계약(`제목`/`공개 여부`/`상태`/`노출 순서`/`내용`), `GET /api/announcements` 응답/설정(`NOTION_API_KEY`, `NOTION_DATABASE_ID`, `NOTION_API_URL`, `NOTION_TIMEOUT`, `NOTION_CACHE_TTL_MS`, `NOTION_MIN_REQUEST_INTERVAL_MS`) 계약, 60초(기본) 캐시·스냅샷 서빙·503 실패 계약, Notion 레이트리밋 방어(single-flight·340ms 페이싱·429 Retry-After 백오프, 스텁 실측 증거), `긴급` 체크박스 → 사이트 전체 긴급 배너(헤더 하단) 계약, 프론트 메인 최상단 고정 공지 배선, CRUD는 Notion 전용(  단일 GET 라우트 스펙으로 방어) 기록 + 검증 증거.
 
 ### `17-ssr-payload-minimization/` — SSR 최소 페이로드 감사·리팩터링
+
+- [Detail SSR optimization and proof](17-ssr-payload-minimization/detail-ssr-optimization-20261201.md): first-open history, consumed-field SSR view, shared ICU formatters, 6,000-request native-workerd A/B, preserved primary HTML/SEO, 141 browser regressions and verified separate-copy rollback. Uncommitted; not deployed.
+
+- [Detail SSR and SEO analysis, 2026-12-01](17-ssr-payload-minimization/detail-ssr-seo-analysis-20261201.md): payload versus CPU evidence, backend conditional HTML/hash paths, history and diagnostic deferral, essential initial text and crawlable links. Analysis only; application unchanged.
 
 - **ssr-minimal-payload-audit.md**: 15개 서버 로더 전수에 대한 "로드된 키 ↔ 실제 사용 필드" 비교대조 표와 카드 뷰(`NoticeCard`/`DiscussionThreadCard`/`NoticeChangeCard`/`AdminNoticeCard`) 트림 기록. `lib/server/ssr-cards.ts` 매퍼가 필드 목록의 단일 소유처, `/api/announcements/top` 응답을 `id`·`title` 캡-1 뷰로 축소, 홈 stats 4,318→128B·변경목록 6,142→2,018B 실측치. **CRITICAL**: 템플릿 grep이 컴포넌트 헬퍼 함수의 필드 접근을 놓침(`isSourceDeleted`→`lifecycleStatus`), 로컬 `data:` 어노테이션 동기화 규칙, 홈/상태 각각 별도 stats 슬라이스 원칙 + 검증 증거(백엔드 885, e2e 255/0).
 
@@ -488,6 +498,8 @@ agent_memories/
 
 ## 63 — Progressive Revision History (2026-11-01)
 
+- [Initial history CSR trade-offs](63-progressive-revision-history/csr-tradeoffs-20261201.md): source/compiled-SSR tracing, actual three-notice serialization deltas, first-open versus eager CSR, cache-sensitive invocation amplification and deep-link/error-isolation requirements. Analysis only.
+
 - [Implementation and verification](63-progressive-revision-history/implementation-and-verification.md): notice-scoped cursor API and incremental history loading, append-only skeleton states, request cancellation and retry, comparison across page boundaries and 125-record regressions. [Backend 1.20.0 / frontend 1.27.0 release verification](63-progressive-revision-history/release-verification.md) records backend-first deployment, CI, actual production checks and retained intermittent positioning observations.
 
 ## 65 — UI Layout Redesign (2026-11-03)
@@ -622,6 +634,8 @@ agent_memories/
 
 ## 91 — Frontend Design MCP
 
+- [CSR loading hierarchy and verification](91-frontend-design-mcp/csr-loading-ux.md): shared initial/append history skeleton, local busy/live semantics, MCP 0.1.8 async-loading rules, 189 selected Playwright passes, 55 MCP tests and follow-up-only rollback preserving prior SSR savings. Uncommitted; not deployed.
+
 - [Implementation and ownership](91-frontend-design-mcp/implementation.md): source-backed UI/UX patterns, semantic token/component references, AST guardrails, real MCP protocol tests, fail-closed CLI and independent demo rollback. Tooling only; frontend source and deployment are unchanged.
 
 
@@ -639,8 +653,14 @@ agent_memories/
 
 - [Implementation and verification](95-notice-consultation-status/implementation-and-verification.md): shared pre-notice/open/ended/scheduled/unknown classification, SSR transfer evidence, consistent detail opinion action, and explicit metadata-free semantic results.
 
+- [Classification and search-filter follow-up](95-notice-consultation-status/classification-and-filter-followup.md): completion/period evidence precedes missing PAL identifiers; period metadata survives board/semantic/cache mapping; SQL-before-pagination consultation filters preserve legacy links. Local implementation and verification only.
+
+- [Consultation SQL short-circuit optimization](95-notice-consultation-status/sql-short-circuit-optimization.md): EXPLAIN and paired corpus replay identify eager history/UDF work on completed rows; a SQL CASE guard preserves all states and skips redundant lookups.
+
 ## 97 — Backend SQL optimization
 
 - [Audit and verification](97-backend-sql-optimization/audit-and-verification.md): complete typed SQL-call inventory, event-first latest-value joins, lifecycle-aware partial indexes, bounded quote hydration, offset-filter repair, whole-corpus parity and reversible migration proof.
 
 - [3.2.9 release](97-backend-sql-optimization/release.md): isolated release gates, signed backend/root PRs, actual main-push deployment success, production version/health/filter checks and preserved WIP.
+
+- [Consultation release verification](95-notice-consultation-status/release-verification-20261201.md): backend/frontend release review, CI portability repair, production deployment evidence and all root agent-memory preservation.
