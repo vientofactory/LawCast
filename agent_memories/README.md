@@ -662,3 +662,5 @@ agent_memories/
 - [Audit and verification](97-backend-sql-optimization/audit-and-verification.md): complete typed SQL-call inventory, event-first latest-value joins, lifecycle-aware partial indexes, bounded quote hydration, offset-filter repair, whole-corpus parity and reversible migration proof.
 
 - [3.2.9 release](97-backend-sql-optimization/release.md): isolated release gates, signed backend/root PRs, actual main-push deployment success, production version/health/filter checks and preserved WIP.
+
+- [Consultation release verification](95-notice-consultation-status/release-verification-20261201.md): backend/frontend release review, CI portability repair, production deployment evidence and all root agent-memory preservation.

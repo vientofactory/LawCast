@@ -32,3 +32,7 @@ Exact commands, exit statuses, baseline/modified/independent-copy rollback resul
 The board's 23 static design findings predate this change; complete-source comparison preserves the same error-rule counts. The design CLI reports a stale bundled snapshot; selected browser checks do not replace the full frontend commit gate.
 
 Changes are local on `codex/consultation-status-filter`; no commit, version bump, release or deployment was requested. Preserve unrelated root-memory WIP. Before a later frontend commit, run the full `npm run test:e2e:all` gate on staged final source, including real-backend integration.
+
+## Subsequent authorized release
+
+The local-only delivery statements above describe this implementation checkpoint. See [release verification](release-verification-20261201.md) for the later review, CI repairs, signed commits and production deployment evidence.

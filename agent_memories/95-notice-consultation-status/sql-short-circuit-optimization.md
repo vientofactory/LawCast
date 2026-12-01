@@ -48,3 +48,7 @@ must not be used to discard newer work accidentally.
 
 Local branch: `codex/consultation-status-filter`. No commit, version bump, release or deployment. Frontend
 source and prior unrelated root memory WIP remain unchanged by this optimization.
+
+## Subsequent authorized release
+
+The local-only delivery statements above describe this implementation checkpoint. See [release verification](release-verification-20261201.md) for the later review, CI repairs, signed commits and production deployment evidence.
