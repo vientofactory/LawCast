@@ -1,0 +1,31 @@
+name: Publication contract
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  issues:
+    types: [opened, edited, reopened]
+  release:
+    types: [published, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number || github.event.release.id }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Publication contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test validator
+        run: python3 -B -m unittest discover -s tests/tools -p 'test_*.py'
+      - name: Validate event body as data
+        run: python3 tools/check-publication.py --event-file "$GITHUB_EVENT_PATH"

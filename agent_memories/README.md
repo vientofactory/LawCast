@@ -25,6 +25,8 @@
 
 ## UI layout redesign proposal
 
+- [Home identity and feature introduction](65-ui-layout-redesign/home-identity.md): transparent-record hero, three-step detection/history/notification introduction, pinned design-snapshot synchronization and focused browser verification.
+
 - [UI and fixed-copy consistency release](65-ui-layout-redesign/ui-and-copy-release.md): flat discussion/announcement/semantic lists, matching skeletons, scroll-arrival quote feedback, conservative Korean copy review, independent bug/security reviews and frontend 3.1.6 release verification.
 
 - [Hard-refresh border flash](65-ui-layout-redesign/hard-refresh-border-flash.md): initial-frame investigation, narrowed transitions, preserved brand/focus behavior and 3.1.3 release verification.
