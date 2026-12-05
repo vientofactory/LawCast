@@ -1,5 +1,14 @@
 # Agent Memories
 
+- [Bugbot and security follow-up](100-backend-feature-deslop/review-follow-up.md): stale PR metadata gate repair, patched dependency audit and removal of redundant SQLite/archive-install chain with native read-only regression proof.
+
+- [Backend PR validation](100-backend-feature-deslop/backend-pr-ci.md): backend-owned Node 22/24 strict Jest CI, actual Chromium/Redis, pinned semantic contract and user-approved required-status enforcement.
+
+- [Comprehensive backend simplification](100-backend-feature-deslop/comprehensive-implementation.md): full 336→347-file traversal, 47 incremental patches, 80 added unit cases, Node 22/24 contract/E2E diagnosis, real Redis and copy-only rollback.
+
+- [Backend feature-owned simplification](100-backend-feature-deslop/implementation.md): source-backed slop/skill research, summary-reader and search-filter ownership, shared FTS grammar, notification dispatch consolidation and before/after/rollback proof.
+- [Remaining backend optimization](100-backend-feature-deslop/remaining-optimization-analysis.md): reproduced artifact-candidate starvation, unused list-body reads and overlapping send admission; detail-read, fallback-budget and revision-query follow-ups with bounded acceptance proofs.
+
 - [SSR release and production verification](17-ssr-payload-minimization/release-verification-20261201.md): frontend3.3.9/MCP0.1.8 releases, complete1436-case gate, real payload/cache/GSC proof, actual root deployments and unproven production CPU/TTFB savings.
 
 - [Frontend validation gates](99-frontend-validation-gates/implementation.md): shared local/CI suite manifest, strict required-case execution, pinned MCP project gate, snapshot freshness and explicitly approved remote main protection.
