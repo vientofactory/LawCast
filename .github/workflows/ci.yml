@@ -12,6 +12,8 @@ concurrency:
 
 jobs:
   backend:
+    # Deploy gate, not a standalone job: its result feeds ci-gate, which every
+    # deploy-backend / deploy-semantic-search job requires.
     name: Backend — build, lint & test
     runs-on: ubuntu-latest
     defaults:

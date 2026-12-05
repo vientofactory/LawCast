@@ -3,11 +3,6 @@ name: Deploy Semantic Search
 on:
   workflow_dispatch:
     inputs:
-      skip_ci:
-        description: "Skip CI checks before deploy"
-        required: false
-        default: false
-        type: boolean
       allow_capability_loss:
         description: "Break-glass: deploy even if the index capability guard reports a lost class"
         required: false
@@ -15,10 +10,6 @@ on:
         type: boolean
   workflow_call:
     inputs:
-      skip_ci:
-        required: false
-        default: "false"
-        type: string
       allow_capability_loss:
         required: false
         default: "false"
@@ -53,57 +44,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup WireGuard
-        env:
-          VULTR_WIREGUARD: ${{ secrets.VULTR_WIREGUARD }}
-        run: |
-          bash .github/scripts/install-wireguard.sh
-
-          # Write WireGuard profile from secret (use printenv to avoid shell argument exposure)
-          printenv VULTR_WIREGUARD > /tmp/wg0.conf
-          sudo install -d -m 700 /etc/wireguard
-          sudo cp /tmp/wg0.conf /etc/wireguard/wg0.conf
-          sudo chmod 600 /etc/wireguard/wg0.conf
-
-          # Bring up WireGuard interface
-          sudo wg-quick up wg0
-
-          # Verify tunnel connectivity
-          echo "Waiting for tunnel connection..."
-          for i in $(seq 1 10); do
-            if ping -c 1 -W 2 ${{ env.DEPLOY_HOST }} > /dev/null 2>&1; then
-              echo "Tunnel is up — reachable at ${{ env.DEPLOY_HOST }}"
-              break
-            fi
-            if [ "$i" -eq 10 ]; then
-              echo "ERROR: Cannot reach ${{ env.DEPLOY_HOST }} through WireGuard tunnel"
-              sudo wg show
-              exit 1
-            fi
-            sleep 2
-          done
-
-      - name: Configure SSH
-        env:
-          VULTR_SSH_SECRET: ${{ secrets.VULTR_SSH_SECRET }}
-        run: |
-          mkdir -p ~/.ssh
-          printenv VULTR_SSH_SECRET > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-
-          cat >> ~/.ssh/config <<EOF
-          Host deploy-target
-              HostName ${{ env.DEPLOY_HOST }}
-              User ${{ vars.VULTR_SSH_USER }}
-              IdentityFile ~/.ssh/deploy_key
-              StrictHostKeyChecking no
-              UserKnownHostsFile /dev/null
-              LogLevel ERROR
-              ConnectTimeout 10
-          EOF
-
-          # Test SSH connectivity
-          ssh deploy-target "echo 'SSH connection successful'"
+      - name: Prepare deployment transport
+        uses: ./.github/actions/deploy-prep
+        with:
+          wireguard: ${{ secrets.VULTR_WIREGUARD }}
+          ssh_secret: ${{ secrets.VULTR_SSH_SECRET }}
 
       - name: Deploy semantic search
         run: |
@@ -244,10 +189,6 @@ jobs:
             echo "=== Deploy complete ==="
           REMOTE_SCRIPT
 
-      - name: Cleanup SSH key
+      - name: Tear down deployment transport
         if: always()
-        run: rm -rf ~/.ssh/deploy_key
-
-      - name: Tear down WireGuard
-        if: always()
-        run: sudo wg-quick down wg0 || true
+        uses: ./.github/actions/deploy-teardown

@@ -10,6 +10,9 @@ on:
         type: choice
         options: [baseline, deployed]
 
+# Joins the deploy-backend group on purpose with cancel-in-progress: false: a
+# measurement must never cancel, or be cancelled by, a live deploy, because both
+# probe the same production server tree (see deploy-backend.yml / deploy-semantic-search.yml).
 concurrency:
   group: deploy-backend
   cancel-in-progress: false
@@ -71,7 +74,7 @@ jobs:
           ssh deploy-target "mkdir -p '$D'"
           scp -q .github/scripts/measure-production-idle.py "deploy-target:$D/probe.py"
           ssh deploy-target "cd '$REPO_PATH'; nohup python3 '$D/probe.py' --arm '$ARM' --out '$D/results.json' > '$D/progress.log' 2>&1 < /dev/null & echo \$! > '$D/pid'"
-          for attempt in $(seq 1 170); do
+          for _ in $(seq 1 170); do
             scp -q "deploy-target:$D/results.json" results.json 2>/dev/null || true
             if python3 -c 'import json; assert json.load(open("results.json"))[-1]["event"] == "finish"' 2>/dev/null; then
               python3 -c 'import json; print("IDLE_RESULT_JSON " + json.dumps(json.load(open("results.json")), ensure_ascii=False))'

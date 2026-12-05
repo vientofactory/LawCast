@@ -1,0 +1,65 @@
+name: Deploy preparation
+description: Bring up the WireGuard tunnel and configure SSH to the deployment host
+inputs:
+  wireguard:
+    description: WireGuard profile (wg0.conf contents)
+    required: true
+  ssh_secret:
+    description: Private key deployed to the server as ~/.ssh/deploy_key
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Setup WireGuard
+      env:
+        VULTR_WIREGUARD: ${{ inputs.wireguard }}
+      shell: bash
+      run: |
+        bash "${{ github.action_path }}/../../scripts/install-wireguard.sh"
+
+        # Write WireGuard profile from secret (use printenv to avoid shell argument exposure)
+        printenv VULTR_WIREGUARD > /tmp/wg0.conf
+        sudo install -d -m 700 /etc/wireguard
+        sudo cp /tmp/wg0.conf /etc/wireguard/wg0.conf
+        sudo chmod 600 /etc/wireguard/wg0.conf
+
+        # Bring up WireGuard interface
+        sudo wg-quick up wg0
+
+        # Verify tunnel connectivity
+        echo "Waiting for WireGuard tunnel..."
+        for i in $(seq 1 10); do
+          if ping -c 1 -W 2 "${DEPLOY_HOST}" > /dev/null 2>&1; then
+            echo "Tunnel is up — reachable at ${DEPLOY_HOST}"
+            break
+          fi
+          if [ "$i" -eq 10 ]; then
+            echo "ERROR: Cannot reach ${DEPLOY_HOST} through WireGuard tunnel"
+            sudo wg show
+            exit 1
+          fi
+          sleep 2
+        done
+
+    - name: Configure SSH
+      env:
+        VULTR_SSH_SECRET: ${{ inputs.ssh_secret }}
+      shell: bash
+      run: |
+        mkdir -p ~/.ssh
+        printenv VULTR_SSH_SECRET > ~/.ssh/deploy_key
+        chmod 600 ~/.ssh/deploy_key
+
+        cat >> ~/.ssh/config <<EOF
+        Host deploy-target
+            HostName ${DEPLOY_HOST}
+            User ${{ vars.VULTR_SSH_USER }}
+            IdentityFile ~/.ssh/deploy_key
+            StrictHostKeyChecking no
+            UserKnownHostsFile /dev/null
+            LogLevel ERROR
+            ConnectTimeout 10
+        EOF
+
+        # Test SSH connectivity
+        ssh deploy-target "echo 'SSH connection successful'"

@@ -1,0 +1,12 @@
+name: Deploy teardown
+description: Remove the deploy SSH key and tear down the WireGuard tunnel
+runs:
+  using: composite
+  steps:
+    - name: Cleanup SSH key
+      shell: bash
+      run: rm -rf ~/.ssh/deploy_key
+
+    - name: Tear down WireGuard
+      shell: bash
+      run: sudo wg-quick down wg0 || true
