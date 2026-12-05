@@ -7,6 +7,9 @@ inputs:
   ssh_secret:
     description: Private key deployed to the server as ~/.ssh/deploy_key
     required: true
+  ssh_user:
+    description: Remote SSH user for the deploy-target host
+    required: true
 runs:
   using: composite
   steps:
@@ -53,7 +56,7 @@ runs:
         cat >> ~/.ssh/config <<EOF
         Host deploy-target
             HostName ${DEPLOY_HOST}
-            User ${{ vars.VULTR_SSH_USER }}
+            User ${{ inputs.ssh_user }}
             IdentityFile ~/.ssh/deploy_key
             StrictHostKeyChecking no
             UserKnownHostsFile /dev/null

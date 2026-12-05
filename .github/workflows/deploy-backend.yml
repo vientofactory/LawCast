@@ -36,6 +36,7 @@ jobs:
         with:
           wireguard: ${{ secrets.VULTR_WIREGUARD }}
           ssh_secret: ${{ secrets.VULTR_SSH_SECRET }}
+          ssh_user: ${{ vars.VULTR_SSH_USER }}
 
       - name: Deploy backend
         run: |
