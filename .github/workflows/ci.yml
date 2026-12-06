@@ -188,6 +188,7 @@ jobs:
     secrets:
       VULTR_SSH_SECRET: ${{ secrets.VULTR_SSH_SECRET }}
       VULTR_WIREGUARD: ${{ secrets.VULTR_WIREGUARD }}
+      RECAPTCHA_SECRET_KEY: ${{ secrets.RECAPTCHA_SECRET_KEY }}
 
   deploy-semantic-search:
     name: Deploy semantic search

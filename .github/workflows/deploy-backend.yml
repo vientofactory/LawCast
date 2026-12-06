@@ -8,6 +8,8 @@ on:
         required: true
       VULTR_WIREGUARD:
         required: true
+      RECAPTCHA_SECRET_KEY:
+        required: true
 
 concurrency:
   group: deploy-backend
@@ -37,6 +39,16 @@ jobs:
           wireguard: ${{ secrets.VULTR_WIREGUARD }}
           ssh_secret: ${{ secrets.VULTR_SSH_SECRET }}
           ssh_user: ${{ vars.VULTR_SSH_USER }}
+
+      - name: Configure backend verifier
+        env:
+          RECAPTCHA_SECRET_KEY: ${{ secrets.RECAPTCHA_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          remote_command=$(python3 -c 'import pathlib, shlex; print("/usr/local/sbin/container-deploy-guard.py --project lawcast -- python3 -c " + shlex.quote(pathlib.Path(".github/scripts/configure-recaptcha.py").read_text()) + " /root/lawcast/backend/.env")')
+          # The public script is intentionally quoted on the client; only stdin carries the secret.
+          # shellcheck disable=SC2029
+          printf '%s' "$RECAPTCHA_SECRET_KEY" | ssh deploy-target "$remote_command"
 
       - name: Deploy backend
         run: |
@@ -113,6 +125,10 @@ jobs:
                 const path = require("node:path");
                 const { resolveChildEntrypoint, isolatedChildOptions } = require("./dist/utils/child-process-entrypoint.util");
                 (async () => {
+                  assert.ok(/^[A-Za-z0-9_-]{40}$/.test(process.env.RECAPTCHA_SECRET_KEY || ""), "reCAPTCHA secret must be configured");
+                  assert.equal(process.env.RECAPTCHA_HOSTNAMES, "law.viento.me");
+                  assert.equal(process.env.RECAPTCHA_MIN_SCORE, "0.5");
+                  console.log("Backend verifier configuration verified: hostname=law.viento.me min_score=0.5 secret_present=true");
                   for (const worker of ["db-mirror/database-dump-child", "change-tracking/chain-audit-child"]) {
                     const file = path.resolve("dist/modules", worker + ".js");
                     fs.accessSync(file, fs.constants.R_OK);
