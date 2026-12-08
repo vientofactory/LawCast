@@ -1,5 +1,7 @@
 # Agent Memories
 
+- [Signed release-train sequencing](106-release-train-sequencing/plan.md): live PR/ref inventory, preserved divergent header fix, conditional full-source publication and serialized backend/MCP/frontend deployment gates.
+
 - [Bugbot and security follow-up](100-backend-feature-deslop/review-follow-up.md): stale PR metadata gate repair, patched dependency audit and removal of redundant SQLite/archive-install chain with native read-only regression proof.
 
 - [Backend PR validation](100-backend-feature-deslop/backend-pr-ci.md): backend-owned Node 22/24 strict Jest CI, actual Chromium/Redis, pinned semantic contract and user-approved required-status enforcement.
@@ -690,3 +692,11 @@ agent_memories/
 - [Correction and measured traffic](103-rate-limit-investigation/implementation-and-verification.md): fixed-window admission, isolated Playwright snapshots, one-shot home examples and actual local three-tab measurements; unchanged thresholds, independent rollback and pending publication gates.
 
 - [Publication and PR235 repair](103-rate-limit-investigation/publication-and-ci.md): signed service/MCP publication, same-threshold comparison geometry stabilization and exact-source commit gates; no merge or deployment.
+
+## 104 — Network loading feedback
+
+- [Implementation and verification](104-network-loading-feedback/implementation.md): full client-read inventory, shared pending/slow/offline status, local noninteractive skeletons and retained refresh content; no added API calls or publication.
+
+## 105 — PR237 shared UI CI
+
+- [CI repair and evidence](105-pr237-shared-ui-ci/verification.md): font-CDN readiness reproduction with installed fonts disabled, same-origin original font assets and a disjoint required template suite; CI-only publication excludes pending UI redesign work.

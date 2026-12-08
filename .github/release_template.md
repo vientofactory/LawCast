@@ -21,7 +21,7 @@
 ## 서명 및 출처
 
 작성 필요
-<!-- Record the signed tag, target SHA, approved primary/signing fingerprints and verification evidence. -->
+<!-- Record the maintainer-signed tag and two-parent merge SHA, original contributor signatures, approved primary/signing fingerprints and verification evidence. -->
 
 ## 알려진 문제 및 롤백
 

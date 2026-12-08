@@ -109,7 +109,9 @@ class PublicationTests(unittest.TestCase):
         rules = (ROOT / 'AGENTS.md').read_text()
         self.assertNotIn('tools/check-pr-body.py', rules)
         self.assertNotIn('--notes "', rules)
-        self.assertIn('owner-approved 2026-12-02', rules)
+        self.assertIn('maintainer-signed PR merge', rules)
+        self.assertIn('git merge --no-ff --no-commit', rules)
+        self.assertNotIn('owner-approved 2026-12-02', rules)
         self.assertIn('--verify-tag --title "$TAG" --notes-file "$RELEASE_BODY"', rules)
 
 
