@@ -7,10 +7,10 @@
 | 대상 | 제목 | 본문 원본 | 서명 |
 | --- | --- | --- | --- |
 | 이슈 | `bug(scope): 증상` 등 | [이슈 템플릿](../.github/ISSUE_TEMPLATE/standard.md) | Git 객체가 아니므로 PGP 서명 대상이 아닙니다. |
-| PR | `fix(scope): 변경 결과` 등 | [PR 템플릿](../.github/pull_request_template.md) | 본문이 아닌 작성 커밋을 유지보수자 PGP로 서명합니다. |
+| PR | `fix(scope): 변경 결과` 등 | [PR 템플릿](../.github/pull_request_template.md) | 작성 커밋은 실제 작성자 자신의 PGP 키로 서명하고 검증합니다. main 병합 커밋은 유지보수자 키로 서명합니다. |
 | 릴리스 | 태그와 같은 `backend-vX.Y.Z` 등 | [릴리스 템플릿](../.github/release_template.md) | 릴리스 대상의 annotated tag를 유지보수자 PGP로 서명합니다. |
-| 작성 커밋 | Conventional Commits, 영어 요약 | 이유·핵심 변경·검증, 필요한 이슈/PR 참조 | `git commit -S`가 필수입니다. |
-| GitHub squash 커밋 | PR 제목의 의미와 Conventional Commits 형식 유지 | 실제 변경·원본 PR 참조, 중복 체크리스트나 작업 로그 제외 | 아래의 한정된 GitHub Verified 예외를 적용합니다. |
+| 작성 커밋 | Conventional Commits, 영어 요약 | 이유·핵심 변경·검증, 필요한 이슈/PR 참조 | 유지보수자 또는 외부 기여자 각각 자신의 키로 `git commit -S`를 명시합니다. |
+| main 병합 커밋 | PR 의미를 유지한 Conventional Commits 형식과 `(#PR번호)` | 원본 PR 링크·정확한 PR head·두 부모 SHA | 3-way `--no-ff` 병합 결과를 유지보수자 PGP로 서명합니다. |
 
 루트 공통 템플릿은 다른 저장소에 자동 상속되지 않습니다. 모든 서브모듈 작업은 루트의 원본을 파일로 복사해 사용합니다. 이슈 템플릿의 YAML front matter는 GitHub 양식 메타데이터이므로 CLI 제출 시 제거합니다. 릴리스 템플릿은 GitHub 자동 채움 기능이 아니라 `--notes-file`로 전달할 원본입니다. 중복 원본이나 작업별 임의 양식을 만들지 않습니다.
 
@@ -22,7 +22,7 @@
 - 이슈: `type(scope): 요약`. type은 `bug`, `feature`, `question`, `docs`, `maintenance`입니다. 이슈에는 변경 완료나 해결을 미리 단정하지 않습니다. scope 규칙은 PR과 같고 `!`는 사용하지 않습니다.
 - 릴리스: `<service>-vX.Y.Z`만 사용합니다. service는 `backend`, `frontend`, `semantic-search`, `frontend-mcp`입니다. 제목=태그=해당 manifest 버전이어야 합니다. 현재 규정은 안정 버전이며 prerelease는 별도 명명 규정 승인 후 도입합니다. 루트 포인터 PR은 서비스 릴리스를 새로 만들지 않습니다.
 - 예: `bug(notification): 인용 알림이 중복 표시됨`, `fix(notification): 중복 인용 알림 방지`, `chore(release): backend-v3.2.13 포인터 갱신`, `backend-v3.2.13`.
-- 제목에 작업 세션명·날짜·검증 완료 문구를 붙이지 않습니다. 세부 근거는 본문에 둡니다. PR 제목 변경 후 squash 메시지도 다시 확인합니다.
+- 제목에 작업 세션명·날짜·검증 완료 문구를 붙이지 않습니다. 세부 근거는 본문에 둡니다. PR 제목 변경 후 병합 커밋의 영어 요약과 PR 번호도 다시 확인합니다.
 
 ## 본문 규칙
 
@@ -109,41 +109,93 @@ draft 릴리스도 발행 직전 같은 검사를 수행합니다. `--verify-tag
 
 ## OpenPGP 서명 기준
 
-### 서명 대상과 예외
+### 유지보수자 공개키
 
-- **작성 커밋:** 유지보수자가 승인한 OpenPGP 키로 `git commit -S`를 명시합니다. `commit.gpgsign=true`만 믿고 플래그를 생략하지 않습니다. amend·rebase·cherry-pick으로 커밋 SHA가 바뀌면 새 커밋도 서명하고 다시 검증합니다.
-- **릴리스 태그:** 유지보수자 PGP로 서명된 annotated tag만 새 릴리스에 사용합니다. lightweight tag, unsigned annotated tag, GitHub CLI가 자동 생성한 태그는 이 요건을 충족하지 않습니다.
-- **GitHub squash 커밋의 한정 예외:** 2026-12-02 사용자 승인에 따라 GitHub가 squash 병합으로 생성한 최종 커밋은 GitHub 플랫폼의 Verified 서명을 허용합니다. 원본 작성 커밋과 릴리스 태그의 유지보수자 PGP 의무는 유지합니다. 이 예외를 로컬 unsigned 커밋, 임의 외부 키, SSH/S/MIME 서명 허용으로 확대하지 않습니다.
-- squash는 새 SHA와 새 서명을 만듭니다. 원본 커밋의 PGP 서명이 최종 squash 커밋으로 보존된다고 쓰지 않습니다. 최종 SHA·GitHub 서명 출처를 별도로 기록하고, 그 SHA를 가리키는 릴리스 태그는 다시 유지보수자 PGP로 서명합니다.
-- GitHub Verified는 서명자 종류를 구분한 후 판단합니다. 단순 배지나 `Good signature` 출력만으로 유지보수자 fingerprint 일치를 주장하지 않습니다. 서명 성공은 CI 성공·코드 리뷰·배포 성공과도 별개입니다.
-- `git commit -s`/`Signed-off-by`는 DCO 표기이며 `-S`의 암호학적 서명이 아닙니다. 이슈·PR·릴리스 본문은 수정 가능한 GitHub 텍스트이므로 커밋/태그 서명으로 본문까지 보호된다고 주장하지 않습니다.
+| 항목 | 승인된 값 |
+| --- | --- |
+| 공개키 파일 | [maintainer.asc](keys/maintainer.asc) — 공개 부분만 포함합니다. |
+| Primary fingerprint | `9E6D413B62D9507D20BFF5247D8F151D0BBB09A1` |
+| 현재 서명 subkey fingerprint | `04B8807C90356AD507038C9B5833CA6C4D52602A` |
 
-### 키 선택과 검증
-
-승인된 **전체 primary fingerprint**를 별도 신뢰 경로로 확인합니다. `user.signingkey` 값이나 짧은 key ID를 승인 근거로 삼지 않습니다. 서명 subkey를 사용하는 경우 signing fingerprint와 primary fingerprint를 함께 기록하고 승인된 primary로 연결되는지 확인합니다. 임의 키 생성·신뢰 설정·키 변경은 하지 않습니다. 비밀키와 패스프레이즈는 터미널 인자·로그·본문에 남기지 않습니다.
+이 전체 primary fingerprint가 유지보수자 식별 기준입니다. `user.signingkey`, 짧은 key ID, UID 문자열 또는 GitHub Verified 배지만으로 키 소유자를 승인하지 않습니다. 공개키의 유효기간·폐기 상태와 signing subkey가 승인된 primary에 연결되는지 확인합니다. 키 교체·추가·폐기는 소유자의 별도 확인 후 공개키와 기록을 함께 갱신합니다. 비밀키·패스프레이즈·ownertrust 설정은 저장소에 넣지 않습니다.
 
 ```bash
-# Inspect effective settings; an unset gpg.format defaults to openpgp.
+MAINTAINER_PRIMARY_FINGERPRINT=9E6D413B62D9507D20BFF5247D8F151D0BBB09A1
+# Inspect the public file and compare its full fingerprint before importing it.
+gpg --show-keys --with-colons --fingerprint --fingerprint "$LAWCAST_ROOT/docs/keys/maintainer.asc"
+gpg --import "$LAWCAST_ROOT/docs/keys/maintainer.asc"
+# An unset gpg.format defaults to openpgp; configuration is not proof of identity.
 git config --show-origin --get user.signingkey
-git config --show-origin --get commit.gpgsign
 git config --show-origin --get gpg.format
-# Confirm the approved public key and any signing subkeys; never export secret keys.
-gpg --list-keys --with-colons --fingerprint --fingerprint "$APPROVED_PRIMARY_FINGERPRINT"
-# Run in the owning repository after its required quality gates.
-git -c gpg.format=openpgp commit -S"$APPROVED_PRIMARY_FINGERPRINT" -m "$COMMIT_TITLE"
-git -c gpg.format=openpgp verify-commit "$COMMIT_SHA" &&
-  test "$(git log -1 --format=%GP "$COMMIT_SHA")" = "$APPROVED_PRIMARY_FINGERPRINT"
+```
+
+### 작성자별 커밋 서명
+
+- **유지보수자 작성 커밋:** 위 유지보수자 키로 `git commit -S`를 명시하고 서명과 전체 primary fingerprint를 검증합니다.
+- **외부 기여자 작성 커밋:** 기여자 자신의 키로 서명해야 합니다. 유지보수자는 기여자를 대신해 서명하거나 재서명하지 않습니다. 공개키의 소유자를 확인하고 PR에 커밋별 예상 primary fingerprint, 실제 signing/primary fingerprint 및 검증 결과를 기록합니다. 임의의 유효한 키나 UID 문자열만으로 작성자 일치를 판단하지 않습니다.
+- 서명 누락·만료·폐기·불일치가 있으면 기여자가 자신의 PR 브랜치에서 정정·재서명한 새 SHA를 제출하고 다시 검증합니다. 유지보수자 서명으로 기여자 커밋을 대체하거나 검증을 생략하지 않습니다.
+- 병합할 때 외부 기여분의 원본 SHA와 서명을 보존합니다. 충돌 해결은 유지보수자가 서명하는 병합 커밋에 남깁니다. 원본 커밋을 squash·rebase-and-merge·cherry-pick으로 바꾸어 병합하지 않습니다.
+- amend 등으로 작성 커밋이 바뀌면 실제 작성자의 새 서명이 필요하며 이전 SHA의 CI·서명 결과를 새 SHA의 근거로 쓰지 않습니다. `Signed-off-by`는 DCO 표기이며 PGP 서명이 아닙니다. SSH/S/MIME 서명은 이 OpenPGP 요건의 대체가 아닙니다.
+- **GitHub 플랫폼 서명 예외를 폐지**합니다. 새 main 병합 커밋과 릴리스 태그는 유지보수자 키로 서명합니다. 기존 이력을 소급해서 재작성하지 않습니다. 과거에 승인된 병합·태그는 당시의 근거를 보존합니다.
+
+```bash
+# Authored commits use the actual author's approved primary fingerprint.
+git -c gpg.format=openpgp commit -S"$AUTHOR_PRIMARY_FINGERPRINT" -m "$COMMIT_TITLE"
+git -c gpg.format=openpgp verify-commit "$COMMIT_SHA"
+test "$(git log -1 --format=%GP "$COMMIT_SHA")" = "$AUTHOR_PRIMARY_FINGERPRINT"
 git log -1 --format='%H %G? %GF %GP' "$COMMIT_SHA"
 ```
 
-원본 작성 커밋은 `origin/main..HEAD` 범위에서 각각 검증합니다. 서명 없음·검증 실패·알 수 없는 키·만료·폐기·fingerprint 불일치는 성공으로 기록하지 않습니다. 키 문제를 우회하려고 `--no-gpg-sign`을 쓰거나 미서명 커밋을 push하지 않습니다. 키 갱신/교체가 필요하면 유지보수자 확인을 먼저 받습니다.
+### 서명된 3-way 병합과 이력 확인
 
-GitHub squash 결과는 병합 후 다음 API에서 정확한 SHA와 `commit.verification.verified=true`, `reason=valid`, GitHub 생성 서명 및 committer 출처를 확인합니다. 검증되지 않은 결과에 태그를 붙여 릴리스하지 않습니다.
+PR은 **Merge (3-way / `--no-ff`)** 방식만 사용합니다. fast-forward가 가능해도 두 부모를 갖는 병합 커밋을 만듭니다. 첫 부모는 병합 직전 `origin/main`, 둘째 부모는 검토·CI가 통과한 정확한 PR head입니다. PR 번호·링크와 head SHA를 병합 메시지에 남기면 first-parent 이력의 병합 시점과 기능 브랜치의 개별 기여를 함께 추적할 수 있습니다.
+
+다음 절차는 대상 저장소에서 검토가 끝난 PR에만 실행합니다. `PR_NUMBER`, `PR_URL`, 영어 Conventional Commits 형식의 `MERGE_TITLE`, 위 유지보수자 fingerprint를 먼저 지정합니다. 작업 트리가 깨끗하고 리뷰·필수 CI·버전/의존성 선행 조건이 충족되어야 합니다. 로컬 `main`/`dev`를 원격과 맞추는 `--ff-only` 동기화는 PR 병합과 구분합니다.
 
 ```bash
-gh api "repos/$REPO/commits/$MERGE_SHA" \
-  --jq '{sha, committer: .committer.login, verification: .commit.verification}'
+set -e
+test -z "$(git status --porcelain)"
+git fetch origin main
+BASE_SHA=$(git rev-parse origin/main)
+git fetch origin "pull/$PR_NUMBER/head"
+PR_HEAD_SHA=$(git rev-parse FETCH_HEAD)
+test "$PR_HEAD_SHA" = "$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)"
+gh pr checks "$PR_NUMBER" --required --watch
+
+# Verify every original commit and match its primary fingerprint to its author.
+for commit in $(git rev-list --reverse "$BASE_SHA..$PR_HEAD_SHA"); do
+  git -c gpg.format=openpgp verify-commit "$commit"
+  git log -1 --format='%H %G? %GF %GP' "$commit"
+done
+# Review the per-author fingerprint record before continuing; cryptographic validity alone is insufficient.
+git switch main
+git merge --ff-only origin/main
+test "$(git rev-parse HEAD)" = "$BASE_SHA"
+git merge --no-ff --no-commit "$PR_HEAD_SHA"
+# Conflicts stop this procedure. Resolve, stage and review the merged tree before resuming.
+test -z "$(git ls-files -u)"
+git diff --check
+git diff --cached --check
+# Run the owning quality gates on this exact merged tree, including test:e2e:all for frontend changes.
+# A missing merge hook does not waive the gates. Never bypass branch protection or required checks.
+git -c gpg.format=openpgp commit -S"$MAINTAINER_PRIMARY_FINGERPRINT" \
+  -m "$MERGE_TITLE (#$PR_NUMBER)" -m "PR: $PR_URL" -m "Base: $BASE_SHA" -m "Head: $PR_HEAD_SHA"
+MERGE_SHA=$(git rev-parse HEAD)
+git -c gpg.format=openpgp verify-commit "$MERGE_SHA"
+test "$(git log -1 --format=%GP "$MERGE_SHA")" = "$MAINTAINER_PRIMARY_FINGERPRINT"
+test "$(git show -s --format=%P "$MERGE_SHA")" = "$BASE_SHA $PR_HEAD_SHA"
+# Recheck the remote base and reviewed head to reject concurrent updates.
+test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE_SHA"
+test "$PR_HEAD_SHA" = "$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)"
+git push origin "$MERGE_SHA:refs/heads/main"
+test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$MERGE_SHA"
+git log --first-parent --merges --format='%h %cI %s' origin/main
+git log --graph --decorate --oneline origin/main
 ```
+
+검증·CI·push가 실패하면 중단하고 현재 원격 상태부터 다시 확인합니다. 보호 규칙이 서명된 병합 후보의 별도 CI·승인을 요구하면 승인된 후보 검토 절차를 완료하며, 강제 push나 보호 규칙 해제로 우회하지 않습니다. GitHub 웹/CLI가 생성한 플랫폼 서명만으로 유지보수자 병합 서명을 대체하지 않습니다. 원격 객체 SHA와 로컬에서 검증한 SHA가 같음을 확인한 뒤 병합 완료로 기록합니다.
+
+병합 뒤 PR에 merge SHA, 두 부모 SHA, 유지보수자 signing/primary fingerprint와 검증 결과를 기록합니다. `dev`, 공유 브랜치, 다른 PR의 기준 브랜치는 삭제하지 않습니다. 단기 기능 브랜치 삭제는 원격 병합 확인 후 별도 승인된 대상에만 적용합니다. 저장소의 실제 merge-method/branch-protection 설정 변경은 별도 관리 작업이며 이 문서 편집만으로 변경되지 않습니다.
 
 ### 서명된 릴리스 태그
 
@@ -152,7 +204,7 @@ gh api "repos/$REPO/commits/$MERGE_SHA" \
 ```bash
 git fetch origin main
 git merge-base --is-ancestor "$RELEASE_SHA" origin/main &&
-  git -c gpg.format=openpgp tag -s -u "$APPROVED_PRIMARY_FINGERPRINT" \
+  git -c gpg.format=openpgp tag -s -u "$MAINTAINER_PRIMARY_FINGERPRINT" \
     "$TAG" "$RELEASE_SHA" -m "$TAG" &&
   git -c gpg.format=openpgp verify-tag "$TAG" &&
   test "$(git rev-parse "$TAG^{commit}")" = "$RELEASE_SHA"
@@ -186,7 +238,8 @@ test "$(git ls-remote origin "refs/tags/$TAG" | cut -f1)" = "$(git rev-parse "$T
 AGENTS.md와 docs/publication-guidelines.md를 읽고 대상 종류의 공통 템플릿을 복사한다.
 제목 규칙과 고정 항목·체크리스트를 지키고 실제 diff/증상/릴리스 증거로 작성한다.
 제목·본문 검사 → 파일로 제출/수정 → 저장된 제목·본문 재조회 검사를 수행한다.
-작성 커밋·릴리스 태그는 승인된 유지보수자 OpenPGP 키로 서명·검증한다.
-GitHub 생성 squash 커밋만 GitHub Verified 예외로 구분하고 유지보수자 서명으로 오인하지 않는다.
+작성 커밋은 실제 작성자 자신의 승인된 OpenPGP 키로 서명·검증한다.
+원본 기여자 커밋을 보존하며 main에는 유지보수자 키로 서명한 두 부모의 --no-ff 병합 커밋을 남긴다.
+GitHub 플랫폼 서명은 유지보수자 병합 서명의 대체가 아니다.
 최신 SHA·버전·서명자·품질 게이트·배포 상태·롤백 근거를 확인한 후 완료를 보고한다.
 ```

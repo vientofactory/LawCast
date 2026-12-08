@@ -16,7 +16,7 @@
 ## 검증
 
 작성 필요
-<!-- Record the tested SHA, commands, environment, results and evidence. Disclose failures and unrun checks. -->
+<!-- Record the tested SHA, commands, environment, results and per-author signing/primary fingerprints. Preserve contributor signatures; after merging, record the maintainer-signed merge SHA and both parents. Disclose failures and unrun checks. -->
 
 ## 호환성 및 위험
 

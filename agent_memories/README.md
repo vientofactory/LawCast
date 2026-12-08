@@ -1,5 +1,7 @@
 # Agent Memories
 
+- [Signed release-train sequencing](106-release-train-sequencing/plan.md): live PR/ref inventory, preserved divergent header fix, conditional full-source publication and serialized backend/MCP/frontend deployment gates.
+
 - [Bugbot and security follow-up](100-backend-feature-deslop/review-follow-up.md): stale PR metadata gate repair, patched dependency audit and removal of redundant SQLite/archive-install chain with native read-only regression proof.
 
 - [Backend PR validation](100-backend-feature-deslop/backend-pr-ci.md): backend-owned Node 22/24 strict Jest CI, actual Chromium/Redis, pinned semantic contract and user-approved required-status enforcement.
@@ -675,3 +677,26 @@ agent_memories/
 - [3.2.9 release](97-backend-sql-optimization/release.md): isolated release gates, signed backend/root PRs, actual main-push deployment success, production version/health/filter checks and preserved WIP.
 
 - [Consultation release verification](95-notice-consultation-status/release-verification-20261201.md): backend/frontend release review, CI portability repair, production deployment evidence and all root agent-memory preservation.
+
+## 101 — reCAPTCHA v3 Migration
+
+- [Implementation and verification](101-recaptcha-v3-migration/implementation-and-verification.md): replaces active Hashguard SDK/worker/WASM paths with fresh reCAPTCHA v3 actions and fail-closed server score/action/hostname/time validation for all four protected writes; preserves existing authorization and rate limits, documents local secret configuration, source rollback and the pending design-snapshot gate. Local changes only.
+
+## 102 — Mobile PWA experience
+
+- [Ordered implementation and verification](102-mobile-pwa-experience/plan.md): published compact-navigation PRs, independent history restoration, visual viewport and safe-area ownership, installed-mobile navigation and explicitly selected offline law storage. Follow-up publication remains separate from the navigation PR.
+
+## 103 — Rate-limit investigation
+
+- [Local rate-limit findings](103-rate-limit-investigation/findings.md): inactivity-reset counter reproduction, frontend request-frequency comparison and local test/environment-collision evidence.
+- [Correction and measured traffic](103-rate-limit-investigation/implementation-and-verification.md): fixed-window admission, isolated Playwright snapshots, one-shot home examples and actual local three-tab measurements; unchanged thresholds, independent rollback and pending publication gates.
+
+- [Publication and PR235 repair](103-rate-limit-investigation/publication-and-ci.md): signed service/MCP publication, same-threshold comparison geometry stabilization and exact-source commit gates; no merge or deployment.
+
+## 104 — Network loading feedback
+
+- [Implementation and verification](104-network-loading-feedback/implementation.md): full client-read inventory, shared pending/slow/offline status, local noninteractive skeletons and retained refresh content; no added API calls or publication.
+
+## 105 — PR237 shared UI CI
+
+- [CI repair and evidence](105-pr237-shared-ui-ci/verification.md): font-CDN readiness reproduction with installed fonts disabled, same-origin original font assets and a disjoint required template suite; CI-only publication excludes pending UI redesign work.
