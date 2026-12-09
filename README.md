@@ -10,15 +10,13 @@ LawCast는 국회 입법예고의 신규 법률안과 기존 법률안의 변동
 - 백엔드 + 프론트엔드 개발 동선 통합
 - Docker Compose 기반 운영 구성 관리
 
-## 이 저장소의 방향성
+## 핵심 사용자 가치
 
-루트 README는 빠르게 이해하고 바로 실행하기 위한 허브 문서입니다.
-
-- 백엔드 아키텍처/크론/데이터 무결성 상세는 백엔드 문서에서 관리합니다.
-- UI 구조/페이지/필터 UX 상세는 프론트엔드 문서에서 관리합니다.
-- 의미 검색은 시맨틱 검색 엔진 문서에서 관리합니다.
-- AI 에이전트용 UI 디자인 체계와 검사 도구는 프론트엔드 MCP 문서에서 관리합니다.
-- 루트 문서는 시스템 관점(구성, 실행 순서, 운영 스크립트)에 집중합니다.
+- 입법예고 자동 수집 및 Discord 실시간 알림
+- 로그인 없는 웹훅, 웹푸시 등록 UX
+- 전체 입법예고 조회, 검색/날짜 필터/정렬, 일상 언어로 질의하는 의미 검색
+- AI 요약 브리핑 카드 및 원문 조회 페이지
+- 법률안의 변경과 생애 주기를 투명하게 기록
 
 ## 시스템 구성
 
@@ -43,13 +41,10 @@ flowchart LR
 - [deploy.sh](deploy.sh): 서비스별/전체 롤링 업데이트 스크립트
 - [submodule_util.sh](submodule_util.sh): 서브모듈 동기화/업데이트 유틸리티
 
-## 핵심 사용자 가치
+## 참고 프로젝트
 
-- 입법예고 자동 수집 및 Discord 실시간 알림
-- 로그인 없는 웹훅, 웹푸시 등록 UX
-- 전체 입법예고 조회, 검색/날짜 필터/정렬, 일상 언어로 질의하는 의미 검색
-- AI 요약 브리핑 카드 및 원문 조회 페이지
-- 법률안의 변경과 생애 주기를 투명하게 기록
+- [pal-crawl](https://github.com/vientorepublic/pal-crawl): 국회 입법예고 크롤러 라이브러리
+- [pal-webhook](https://github.com/vientorepublic/pal-webhook): Discord 웹훅 알림 참조 구현
 
 ## 빠른 시작
 
@@ -78,7 +73,7 @@ npm run dev
 ```
 
 - 기본 접속 주소: 프론트엔드 http://localhost:5173
-- API 기본 주소(개발): 백엔드 http://localhost:3001
+- API 기본 주소(개발): 백엔드 http://localhost:3001/api
 
 ### AI 에이전트용 프론트엔드 MCP
 
@@ -92,7 +87,7 @@ npm start
 `npm start`는 HTTP 서비스가 아닌 stdio MCP 서버를 실행하며 MCP 클라이언트에서는
 체크아웃의 `frontend-mcp/src/server.js`를 `node`로 실행하도록 연결합니다.
 설정과 CLI 사용법은 [frontend-mcp/README.md](frontend-mcp/README.md)를 참고하세요.
-운영 컨테이너나 배포 대상에는 포함되지 않습니다. 실제 병합 차단은 별도 필수 CI 설정으로 적용합니다.
+운영 컨테이너나 배포 대상에는 포함되지 않습니다.
 
 ### 외부 프록시(ngrok 등) 사용 시
 
@@ -115,9 +110,10 @@ REMOTE_DEV=1 npm run dev
 docker compose up -d --build
 ```
 
+Compose는 백엔드와 내부 서비스를 실행합니다. 프론트엔드는 별도로 개발 서버를 실행하거나 [프론트엔드 배포 안내](frontend/README.md#빌드와-배포)에 따라 배포합니다.
+
 기본 포트
 
-- Frontend: 127.0.0.1:3002
 - Backend: 127.0.0.1:3001
 - Redis: 127.0.0.1:6399
 - Ollama: 127.0.0.1:11434
@@ -126,7 +122,7 @@ docker compose up -d --build
 시맨틱 검색 사이드카는 `semantic-search/artifacts/`(인덱스 산출물, gitignore)를
 호스트에서 바인드 마운트하고 모델 가중치는 `lawcast_semantic_hf_cache`
 볼륨에 1회 다운로드합니다. 최초 기동 전 인덱스 준비 방법은
-[semantic-search/README.md](semantic-search/README.md)의 프로덕션 배포 절을 참고하세요.
+[의미 검색의 Docker 배포 안내](semantic-search/README.md#docker-배포)를 참고하세요.
 
 중지
 
@@ -148,7 +144,7 @@ docker compose down
 
 ```bash
 ./deploy.sh backend
-./deploy.sh frontend
+./deploy.sh semantic-search
 ```
 
 - 서비스 목록 조회
@@ -165,8 +161,10 @@ docker compose down
 
 ## 문서 맵
 
+- 문서 안내와 운영 절차: [docs/README.md](docs/README.md)
 - 백엔드 상세: [backend/README.md](backend/README.md)
 - 프론트엔드 상세: [frontend/README.md](frontend/README.md)
+- 의미 검색 설치·인덱스 운영: [semantic-search/README.md](semantic-search/README.md)
 - 프론트엔드 MCP 연결·검사: [frontend-mcp/README.md](frontend-mcp/README.md)
 - 코딩 에이전트 가이드라인: [AGENTS.md](AGENTS.md) — 모든 코딩 에이전트가 반드시 읽어야 하는 프로젝트 규칙 및 컨벤션
 - 에이전트 메모리: [agent_memories/README.md](agent_memories/README.md) — 탐색 기록, 버그 조사, 구현 계획 인덱스
@@ -176,8 +174,3 @@ docker compose down
 MIT License
 
 자세한 내용은 [LICENSE](LICENSE) 파일을 참고하세요.
-
-## 참고 프로젝트
-
-- [pal-crawl](https://github.com/vientorepublic/pal-crawl): 국회 입법예고 크롤러 라이브러리
-- [pal-webhook](https://github.com/vientorepublic/pal-webhook): Discord 웹훅 알림 참조 구현

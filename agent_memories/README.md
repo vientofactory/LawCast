@@ -1,6 +1,9 @@
 # Agent Memories
 
+이 폴더는 코딩 에이전트(GitHub Copilot, Claude Code, Codebuff 등)가 프로젝트를 이해하고 작업하면서 남긴 탐색 기록, 조사 결과, 구현 계획 등을 보관합니다.
+
 - [Signed release-train sequencing](106-release-train-sequencing/plan.md): live PR/ref inventory, preserved divergent header fix, conditional full-source publication and serialized backend/MCP/frontend deployment gates.
+- [Documentation and navigation release follow-up](106-release-train-sequencing/release-followup.md): complete local/remote reconciliation, preserved superseded worktrees and signed patch-release sequencing.
 
 - [Bugbot and security follow-up](100-backend-feature-deslop/review-follow-up.md): stale PR metadata gate repair, patched dependency audit and removal of redundant SQLite/archive-install chain with native read-only regression proof.
 
@@ -71,8 +74,6 @@
 ## Compact revision comparison
 
 - [Implementation and verification](64-compact-revision-diff/implementation-and-verification.md): compact changed-sentence hunks, responsive unified/split layouts, folded unchanged context, bounded long-text matching, and local regression/rollback verification.
-
-이 폴더는 코딩 에이전트(GitHub Copilot, Claude Code, Codebuff 등)가 프로젝트를 이해하고 작업하면서 남긴 탐색 기록, 조사 결과, 구현 계획 등을 보관합니다.
 
 ## 폴더 구조
 

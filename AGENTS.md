@@ -339,11 +339,15 @@ as an explanation.
 ### README Scope and Writing Rules
 
 - Keep each project README focused on its purpose, prerequisites, installation, connection/configuration, common run/test commands and links needed to start using it. Root README links to the relevant project instead of repeating its manual.
+- Organize project READMEs in the reader's workflow: purpose/features and project context, prerequisites and installation, configuration/connections, usage, tests/development, deployment/operations, code structure and related documentation. Adapt the order to the project; an asset guide or document index does not need empty installation/deployment sections.
+- When a README has a license section, make it the final top-level section and the end of the document. Do not append references, project details, operational notes or lower-level headings after it. Put references with project context or related documentation, and put operational/development topics under their owning sections, never under the license.
+- Link the owning license file and preserve its actual terms and third-party attribution. Do not invent a license or infer one from a sibling project when the owning repository has no declaration. Keep asset provenance and checksums with asset documentation, with the license information at the end.
+- Keep the README as the entry point: move lengthy implementation or recovery details to a focused document in the owning project's `docs/` and link it from the relevant README section. Maintain document indexes and inbound links when moving content; do not relocate historical records merely to enforce a project README template.
 - Keep design-system rules, styling prescriptions, coding/test-authoring conventions and agent instructions in their owning policy, guide or `AGENTS.md`. README may link to that source; do not restate or paste its rules and examples.
 - Do not put PR required-check lists, branch-protection configuration, internal CI matrices, merge policies, historical run logs or task verification reports in README. Keep operator-facing deployment/recovery commands that are necessary to run the service, with detailed procedures linked separately.
 - Edit the relevant existing section instead of appending unrelated policy sections. Remove duplicated or superseded prose, keep commands/paths/values accurate, and preserve useful limitations without repeating generic warnings.
 - Use concise, natural prose in the README's existing language. Preserve technical names, code examples, environment variables, URLs and factual qualifiers when editing wording; do not translate an English README merely for consistency.
-- Before completion, check the README's purpose and section scope, command examples and local links. The MCP README has a TypeScript regression test to keep design/PR policy out of its usage guide.
+- Before completion, inspect every changed README's heading hierarchy and final license position, check command examples against package scripts/current deployment configuration, and validate local links and anchors. Preserve applicable commands, limitations and attribution when reorganizing content. The MCP README has a TypeScript regression test to keep design/PR policy out of its usage guide.
 
 ### Test Source Format and Runner Ownership
 
