@@ -19,3 +19,12 @@ Publish signed service tags/releases, then advance all exact root pointers in on
 ## Evidence and final state
 
 The local/remote inventories, source diffs, publication readbacks, signatures, complete gates and final deployment results are recorded under `/private/tmp/lawcast-deploy-current/`. Pending execution is not a deployment claim; this record will be updated with exact merged heads and observed deployment outcomes before final root publication.
+
+## Verified service release heads
+
+- `backend`: `123316fbcfe0072967012fb6d47b967f2a0487b7` -> `cd7d69c05d0e0b424716e6295ac091462b796468`; [backend-v4.0.3](https://github.com/vientofactory/LawCast-Backend/releases/tag/backend-v4.0.3).
+- `semantic-search`: `4c0e9bbb2b4acec156230d2ae997ed11b07e97bd` -> `c2b2f9230c913b26a5af80d1ce392f3cbdc7db93`; [semantic-search-v3.1.4](https://github.com/vientofactory/semantic-search/releases/tag/semantic-search-v3.1.4).
+- `frontend`: `44350f2386f51a2bf3ac2442a89f458a490128d5` -> `fb64589114fb4df29eb742467859239f6bc19c78`; [frontend-v4.1.3](https://github.com/vientofactory/LawCast-Frontend/releases/tag/frontend-v4.1.3).
+- `frontend-mcp`: `c4a1744080b4c382c6541f680734b66f6b4e8924` -> `b6e141a6b8b6eedb32559e7c9ce760a0ee1d75f6`; [frontend-mcp-v0.3.17](https://github.com/vientofactory/lawcast-frontend-mcp/releases/tag/frontend-mcp-v0.3.17).
+
+The frontend original and exact two-parent merge candidate each passed the complete tracked 26-suite/1739-test local gate with 8 actual-backend integration cases, zero skips/flakes/failures. The released MCP archive was rebuilt from its signed main tree and matched the frontend pin byte-for-byte. Owning source/candidate CI and signatures were independently verified. Frontend Pages deployment is checked at the exact frontend merge SHA. Backend/semantic-search production remains pending until this root pointer PR is integrated and its push deployment jobs finish; final remote execution evidence is retained externally instead of creating another deployment merely to update this note.
