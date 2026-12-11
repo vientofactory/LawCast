@@ -341,6 +341,8 @@ agent_memories/
 
 ### `19-change-notification-exclusion/` — 백필 이벤트 알림 제외 계획
 
+- [저중요도 변경 필터와 운영 분석](19-change-notification-exclusion/importance-filter-roadmap.md): 운영 backend 4.0.4 DB의 7/30/90일 공백·줄바꿈·표제 차이 분석, 90일 전체 제외 후보 363건과 혼합 후보 1,438건, 알림 전용 필드 projection 및 좁힌 구현·검증·배포 로드맵. 서비스 변경 없음.
+
 - **plan.md**: diffchain 변경 이벤트 8개 소스에 대한 **알림 제외 후보 분류와 제외 로직 설계의 단일 소유처**. 측정 기반 근거(`lawcast.db` 이벤트 분포: isDoneSync 19,424 / updateNsmHtmlAndDetail 203 / upsert isDone 플립 0건), Tier A 제외 대상(`archive:updateNsmHtmlAndDetail`, `archive:likmsProposalReason` — 백필 파이프라인 + 재시도 경로의 이중 알림 증거), Tier B 보류(isDoneSync 마감 알림 전채널 ⇒ 전면 제외 금지, 2026-08-10 하루 17,224건 폭주 ⇒ 런 단위 가드), **CRITICAL**: 제외는 `dispatchChangeNotification` 게이트에서만 — 이벤트 append/요약 재생성/체인 감사엔 절대 손대지 않는다.
 
 ### `20-semantic-query-quality-eval/` — 의미 검색 쿼리 품질 평가
