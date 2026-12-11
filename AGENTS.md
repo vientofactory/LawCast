@@ -520,19 +520,26 @@ git diff --stat package-lock.json  # if changed, commit and push
 - After the sync, run `npm install` to re-resolve the dependency tree (`git diff --stat package-lock.json`; if changed, commit and push to `dev`).
 - Fast-forwarding `package.json`/`package-lock.json` alone is NOT enough — the lockfile may reference dependency versions resolved in a different context.
 
-**Step 6 — Advance root submodule pointers to the new main heads and push to main (THIS IS THE DEPLOY TRIGGER)**
-This step is what actually ships `backend` / `semantic-search`: pointing each changed submodule at its new main head and pushing to root `main` fires the `deploy-backend` / `deploy-semantic-search` jobs. Point at the **release commit** (the submodule's `main` HEAD after the Step 2–3 merge), **not** `dev`. Do it via a feature branch + PR, because root `main` is PR-gated:
+**Step 6 — Commit all root changes with the release pointers and push to main (THIS IS THE DEPLOY TRIGGER)**
+This step is what actually ships `backend` / `semantic-search`: pointing each changed submodule at its new main head and pushing to root `main` fires the `deploy-backend` / `deploy-semantic-search` jobs. Point at the **release commit** (the submodule's `main` HEAD after the Step 2–3 merge), **not** `dev`. Do it via a feature branch + PR, because root `main` is PR-gated.
+
+Before preparing the root PR, inventory all staged, unstaged and untracked root changes with `git status --short --untracked-files=all` and review their diffs/content. Include **all root-repository changes**, including `agent_memories/`, its index, project guidelines and other documentation, in the **same signed commit as the released submodule pointers**. Do not leave root changes behind as unrelated WIP or move them into a separate follow-up commit. Review existing work with its author when needed; unresolved content or publication-sensitive files block completion rather than being silently omitted. Ignored files, secrets and generated local artifacts remain excluded. Service source changes still belong in their owning repository's reviewed PR; never record an unreleased submodule HEAD merely to clear root status. This root reconciliation also applies to frontend-only deployments.
+
 ```bash
-# From the root repo. Only the submodules whose release landed this round.
+# From the root repo. Move only the submodules whose release landed this round.
 git fetch --all --prune
 git checkout -b chore/update-<submodule>-vX.Y.Z origin/main
 cd backend && git fetch origin main && git checkout <release-sha>     # e.g. ff176b3 = the merged main HEAD
 # cd frontend && git fetch origin main && git checkout <release-sha>  # only if frontend also changed
 cd ..
-git add backend                 # add ONLY the moved gitlink(s); leave unrelated WIP (other submodules, agent_memories/) unstaged
+# Replace the placeholders with every reviewed root path (including additions/deletions)
+# and only the released gitlinks. Inspect the complete staged diff before signing.
+git add -A -- <released-submodule-paths> <all-reviewed-root-paths>
+git diff --cached --stat
+git diff --cached --submodule=log
 git commit -S"$MAINTAINER_PRIMARY_FINGERPRINT" -m "chore: update backend submodule to backend-vX.Y.Z"
 git push -u origin chore/update-<submodule>-vX.Y.Z
-# Prepare a separate root-pointer body with old/new SHAs, release links and deploy/rollback evidence.
+# Prepare a root PR body with all root changes, old/new SHAs, release links and deploy/rollback evidence.
 python3 tools/check-publication.py --kind pr --title "$ROOT_PR_TITLE" "$ROOT_PR_BODY" &&
   gh pr create --base main --head chore/update-<submodule>-vX.Y.Z \
     --title "$ROOT_PR_TITLE" --body-file "$ROOT_PR_BODY"
@@ -543,7 +550,7 @@ python3 tools/check-publication.py --kind pr --title "$ROOT_PR_TITLE" "$ROOT_PR_
 - The recorded commit MUST be the submodule's **`main` HEAD / release commit** (reachable from `origin/main`, matching the release tag). Never record a commit that lives only on a short-lived branch you are about to delete — a fresh clone would then fail to check out the submodule.
 - Verify the pointer: `git ls-tree HEAD backend` (root) must print the release SHA.
 - **After the push to main, watch the resulting `push` run** — `gh run list --repo vientofactory/lawcast --branch main` — until `Deploy backend` (and `Deploy semantic-search`) report `success`. On the PR itself these jobs show `skipping`/`skipped` (PRs are `pull_request` events), so a green PR is NOT proof the containers rebuilt; only the post-merge `push` run proves it.
-- Commit only the moved submodule gitlink(s); leave unrelated working-tree changes out of the commit.
+- Reconcile every root change into the pointer commit before review/merge. If deployment verification creates further root notes, publish them through a signed follow-up root PR, then repeat the final clean check; do not leave verification notes uncommitted.
 - `dev` is a local workspace kept in sync by Step 5; it is **not** the deploy target. The root pointer tracks the release/main HEAD.
 
 **Step 7 — Verify the deploy landed**
@@ -559,6 +566,15 @@ gh run list --repo vientofactory/lawcast --branch main --limit 3
 - `git ls-tree HEAD backend` (root) MUST print the release SHA; otherwise the deploy will pull the wrong commit.
 - A green **PR** is NOT sufficient — its deploy jobs are `skipped`. Only the **post-merge `push` run** proves production rebuilt.
 - Step 5's local `dev` sync is a workspace convenience only; it is **not** the deploy target and does not affect production.
+- **Final completion gate — every local worktree must be clean.** After deployment verification, branch synchronization and any evidence updates, run the tracked script below. Do not substitute an agent-written loop, selected repositories or remembered results:
+
+```bash
+./tools/check-deployment-worktrees.sh
+```
+
+- The script deterministically discovers the root and all repositories beneath the workspace, including ignored independent checkouts such as `embedding-map`, then checks every linked worktree, including paths outside this workspace. It checks recursive submodule initialization/pointer consistency and staged, unstaged and untracked changes. It continues after dirty/error results to report the remaining repositories; it never changes Git state or files in the repositories.
+- Exit 0 and `RESULT CLEAN` are required. Exit 1 means dirty state or an inspection error; exit 2 means invalid invocation/setup. Missing/inaccessible worktrees, unborn HEADs and discovery errors fail closed. Include the script command, exit status and complete path/HEAD/result output in the completion report. A healthy production deployment does not waive this gate. The optional workspace-root argument exists for fixture tests or an explicit alternate workspace, not to narrow the deployment inventory.
+- Preserve existing work. Do not use reset, clean, discard, stash or worktree removal merely to make this gate pass. Publish remaining changes through their owning reviewed/signed workflow, or report the unresolved paths and wait for their owner's resolution. If a final check or report creates new tracked/untracked files, reconcile them and rerun the complete gate before reporting completion.
 
 > **NEVER commit directly to `main` in submodules.**
 > **NEVER skip the root repo submodule update — production deploys pull from root `main`.**

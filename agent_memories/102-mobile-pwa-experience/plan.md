@@ -258,3 +258,29 @@ verified; every claimed artifact was reopened. The final verification record is
 requested implementation/validation/feature-branch publication. Review/merge,
 release/deploy and physical OS/hardware-keyboard testing are separate, unrequested
 steps. Preserve all failed-run evidence and unrelated root WIP.
+
+## Thumb-layout follow-up (2026-12-10)
+
+See [thumb UI verification](thumb-ui-verification.md) for the new installed-phone
+bottom sheets, bounded filter footer, touch targets, VisualViewport keyboard
+recovery, iOS installation guidance and source-preserving rollback. This local
+follow-up is not the previously published mobile-PWA release or a new deployment.
+
+The subsequent [bottom-sheet motion follow-up](sheet-motion.md) records the
+opaque full-height enter/exit motion, CSSOM alignment normalization, interruption
+proof and exact-source local regression/rollback evidence.
+
+The [AOSP-informed refinement](aosp-motion-refinement.md) separates framework
+resources from Material window animations and records the shared250/200ms,
+direction-specific easing adaptation and native/Svelte midpoint regression proof.
+
+## Remaining roadmap implementation (2026-12-10)
+
+The [roadmap completion record](roadmap-completion.md) tracks sequential implementation,
+realistic touch/profile fixtures, cross-engine diagnoses, exact-source design approval
+and the current verification/release boundary. Final evidence remains separate from
+historical passes above.
+
+## Ordinary-mobile floating navigation follow-up (2026-12-11)
+
+See [floating mobile navigation](floating-menu.md) for the shared bottom-menu extension, source-preserving rollback, strict contact/keyboard fixtures and exact-source verification boundary.
