@@ -32,6 +32,13 @@ class PublicationTests(unittest.TestCase):
             other = 'release' if kind != 'release' else 'issue'
             self.assertTrue(checker.validate(filled(other), kind))
 
+    def test_issue_and_release_still_require_exact_completed_checklists(self):
+        for kind in ('issue', 'release'):
+            body = filled(kind)
+            self.assertTrue(checker.validate(body.replace('[x]', '[ ]', 1), kind))
+            self.assertTrue(checker.validate(body.rsplit('\n- [x]', 1)[0], kind))
+            self.assertTrue(checker.validate(body + '\n## 추가\n내용', kind))
+
     def test_issue_frontmatter_is_not_part_of_submitted_body(self):
         self.assertTrue(checker.validate('---\nname: example\n---\n' + filled('issue'), 'issue'))
 

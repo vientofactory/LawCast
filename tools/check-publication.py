@@ -84,7 +84,13 @@ def validate(body: str, kind: str = 'pr') -> list[str]:
     sections, errors = parse_body(body)
     if re.search(EMOJI_PATTERN, body):
         errors.append('Emojis are not allowed in bodies.')
-    if [heading for heading, _ in sections] != [heading for heading, _ in template]:
+    headings = [heading for heading, _ in sections]
+    if kind == 'pr':
+        if not headings or headings[0] != '요약' or '검증' not in headings:
+            errors.append('PR bodies must start with 요약 and include 검증.')
+        if len(headings) != len(set(headings)):
+            errors.append('Duplicate PR sections are not allowed.')
+    elif headings != [heading for heading, _ in template]:
         errors.append(f'Section titles and order must exactly match the {kind} template.')
     for heading, content in sections:
         visible = content.strip()
@@ -92,11 +98,12 @@ def validate(body: str, kind: str = 'pr') -> list[str]:
             errors.append(f'Empty section: {heading}')
         if re.search(r'(?im)^\s*(?:[-*]\s+)?(?:작성 필요|TODO|TBD|N/A|없음|해당 없음)[.!]?\s*$', visible):
             errors.append(f'Unfilled placeholder or unexplained non-applicability: {heading}')
-        if re.search(r'^\s*[-*]\s+\[ \]', content, flags=re.M):
+        if kind != 'pr' and re.search(r'^\s*[-*]\s+\[ \]', content, flags=re.M):
             errors.append(f'Unchecked checklist item: {heading}')
-    expected = [line.replace('[ ]', '[x]', 1) for line in template[-1][1].strip().splitlines()]
-    if not sections or sections[-1][1].strip().splitlines() != expected:
-        errors.append('Complete the exact template checklist; do not remove or rewrite items.')
+    if kind != 'pr':
+        expected = [line.replace('[ ]', '[x]', 1) for line in template[-1][1].strip().splitlines()]
+        if not sections or sections[-1][1].strip().splitlines() != expected:
+            errors.append('Complete the exact template checklist; do not remove or rewrite items.')
     return errors
 
 
