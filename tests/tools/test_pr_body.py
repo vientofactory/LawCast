@@ -23,17 +23,29 @@ class PrBodyTests(unittest.TestCase):
     def test_rejects_unfilled_template(self):
         self.assertTrue(checker.validate(TEMPLATE))
 
-    def test_rejects_missing_duplicate_reordered_and_extra_sections(self):
+    def test_rejects_missing_duplicate_and_reversed_required_sections(self):
         for body in (
             VALID.replace('## 요약', '## Summary'),
-            VALID.replace('## 요약', '## 변경 사항'),
-            VALID.replace('## 요약', '## SWAP').replace('## 배경 및 관련 이슈', '## 요약').replace('## SWAP', '## 배경 및 관련 이슈'),
-            VALID + '\n## 추가\n내용',
+            VALID.replace('## 검증', '## 요약'),
+            VALID.replace('## 요약', '## SWAP').replace('## 검증', '## 요약').replace('## SWAP', '## 검증'),
             VALID.replace('## 요약', '# 요약'),
             VALID.replace('## 요약', ''),
+            VALID.replace('## 검증', '## 변경 사항'),
         ):
             with self.subTest(body=body[:80]):
                 self.assertTrue(checker.validate(body))
+
+    def test_accepts_only_required_sections_and_relevant_optional_sections(self):
+        self.assertEqual(checker.validate(VALID), [])
+        self.assertEqual(checker.validate(VALID + '\n## 주의 사항\n알림 억제 기준을 검토해야 합니다.'), [])
+        self.assertEqual(checker.validate(VALID.replace('## 검증', '## 변경 사항\n알림 정책 변경\n\n## 검증')), [])
+        self.assertTrue(checker.validate(VALID + '\n## 주의 사항\n'))
+        self.assertTrue(checker.validate(VALID + '\n## 주의 사항\nA\n## 주의 사항\nB'))
+
+    def test_accepts_existing_seven_section_pr_bodies(self):
+        headings = ('요약', '배경 및 관련 이슈', '변경 사항', '검증', '호환성 및 위험', '배포 및 롤백', '체크리스트')
+        body = '\n\n'.join('## ' + heading + '\n검증된 기존 본문입니다.' for heading in headings)
+        self.assertEqual(checker.validate(body), [])
 
     def test_rejects_empty_comment_only_and_placeholder_sections(self):
         sections, _ = checker.parse_body(VALID)
@@ -45,13 +57,9 @@ class PrBodyTests(unittest.TestCase):
     def test_accepts_explained_non_applicability(self):
         self.assertEqual(checker.validate(VALID.replace('실제 변경 및 근거:', '해당 없음:')), [])
 
-    def test_rejects_unchecked_removed_and_rewritten_checklist_items(self):
-        for body in (
-            VALID.replace('[x]', '[ ]', 1),
-            VALID.rsplit('\n- [x]', 1)[0],
-            VALID.replace('실제 diff와 본문이 일치하며', '다른 문구'),
-        ):
-            self.assertTrue(checker.validate(body))
+    def test_accepts_honest_incomplete_draft_tasks_without_a_generic_checklist(self):
+        body = VALID + '\n## 남은 작업\n- [ ] 운영 표본 검토\n- [x] 로컬 재현'
+        self.assertEqual(checker.validate(body), [])
 
     def test_ignores_commented_and_fenced_fake_headings(self):
         for fence in ('```', '~~~~'):

@@ -1,22 +1,26 @@
-# 법률안 저중요도 변경 알림 필터: 운영 분석과 실행 로드맵
+# 법률안 전체 필드의 의미 기반 알림 필터: 최종 설계와 로드맵
 
-## 1. 이번 수정의 결론
+> 현재 구현은 전송 경로에 연결돼 있으며 운영 배포는 하지 않았다. [연결·검증 기록](delivery-integration.md)을 참고한다. 아래 독립 프로토타입의 “미연결” 설명은 당시 상태를 기록한 것이다.
 
-**핵심은 제안이유의 공백·줄바꿈·표제 추가/삭제만 달라진 이벤트를 알리지 않는 것이다.** 전체 중요도 점수화, AI 심사, 구독 개인화, 전송 큐 개편을 첫 릴리스에 묶지 않는다.
+## 1. 최종 결론과 범위
 
-권고하는 최소 구조는 다음과 같다.
+**모든 추적 필드를 대상으로 값의 의미를 비교하고, 사용자에게 의미 있는 변경이나 상태 전환이 남을 때만 알린다.** 제안이유의 공백·줄바꿈·표제 추가/삭제 필터는 이 공통 정책의 첫 번째 필드 규칙이다. 모든 문자열에 같은 정규식을 적용하거나 중요도 점수 하나로 일괄 차단하지 않는다.
 
 ```text
-변경 이벤트 및 상세 저장, 기존 요약 상태 처리: 그대로 유지
-  → 기존 created/bootstrap/백필/suppression 게이트: 그대로 유지
-  → 알림 전용 비교로 proposalReason의 표시상 변경만 제거
-  → 알림에 남은 필드가 없으면 전송 제외
-  → 다른 필드가 남으면 해당 필드만 표시해 기존 채널로 전송
+이벤트·상세 저장 및 기존 요약 상태 처리: 유지
+  → 기존 created/bootstrap/백필/suppression 게이트: 유지
+  → 전체 전후 맥락에서 보호할 상태·참여·식별 전환 추출
+  → 필드별 값 비교: 표시 차이 / 확인된 보강 / 실제 변경 / 불명
+  → 같은 의미의 중복 필드는 한 설명으로 묶음
+  → 보호할 전환 또는 실제 변경·불명이 있으면 전송
+  → 확실한 표시 차이·보강·관리 변경만 있으면 전송 제외
 ```
 
-즉 **필드 단위로 먼저 거르고, 이벤트 단위로 마지막에 판단한다.** 이관·종료·실제 수정이 함께 있는 이벤트 전체를 제거하지 않는다. Discord와 Web Push, 단건과 디제스트에 같은 결과를 적용한다.
+**기록 전체와 알림용 필드/사건은 분리한다.** 원문, diffchain, 해시, revision, 요약 초기화는 유지하고 알림 직전 projection만 추가한다. Discord/Web Push의 단건·디제스트가 같은 판정을 사용한다.
 
-이 문서는 [기존 백필 제외 계획](plan.md)의 후속 설계다. 2026-12-11 첫 로컬 분석을 운영 DB 분석으로 보완했으며, 이번 사용자 요청에 맞춰 범위를 좁혔다. 서비스 구현·배포는 수행하지 않았다.
+목표는 “의미가 같다고 확인한 차이만 제거”하는 것이다. 판정 불명·맥락 부족·신규 필드는 기존 전달을 유지한다. 특히 `added`라는 이유만으로 보강이라 단정하지 않는다. 실제 위원회 배정, 최초 참여 기회, 기간 변경이 섞여 있을 수 있다.
+
+첫 릴리스에는 모든 필드의 명시적 처리 규칙을 넣되, 자동 제외는 검증된 동등성·보강에 한정한다. AI·개인화·영속 큐·범용 룰 엔진은 묶지 않는다. 이 문서는 [기존 백필 제외 계획](plan.md)의 최종 확장안이며 전송 경로 연결·배포는 수행하지 않았다. 독립 정책 프로토타입의 현재 상태는 §10에 기록했다.
 
 ## 2. 운영 확인 기준
 
@@ -143,118 +147,159 @@
 
 이 helper나 `computeDiff`의 기존 의미를 바로 바꾸면 이벤트 생성·체인 감사·head 재구성에 영향을 줄 수 있다. 이번 목표는 전송 필터이므로 **원문, 저장 diff, eventHash, canonVersion은 그대로 두고 별도 알림 normalizer를 둔다.** 제안이유가 실제로 바뀌었을 때의 기존 AI 요약 초기화도 유지한다.
 
-## 6. 최소 구현 설계
+## 6. 전체 필드 정책: 무엇이 같고 무엇이 중요한가
 
-### full detail 전달
+현재 `DEFAULT_TRACKED_FIELDS`의 **16개 필드 전부**를 아래 정책으로 다룬다. 필드별 판정은 `equivalent`, `presentation_only`, `enrichment_only`, `substantive`, `unknown`으로 구분한다. 상태 사건은 필드 판정과 별개로 보호한다.
 
-현재 `NoticeArchiveService`의 두 append 경로는 before/after 값을 이미 알고 있지만, `dispatchChangeNotification`에는 fieldPath/changeType만 넘긴다. 두 호출에서 full detail을 전달한다. 별도 DB 조회나 최근 20개 이력 복원은 필요하지 않다.
+### 6.1 본문과 제목
 
-### 필드 projection 후 이벤트 gate
+- **`proposalReason`**: §5의 공백·줄바꿈·표제 동등화. 숫자·의무·부정·대상·조문 등 다른 차이가 남으면 `substantive`로 전달한다. 최초 본문 수집이나 삭제는 같은 본문이 확인되지 않으므로 이 규칙으로 억제하지 않는다.
+- **`subject`**: 공백 정돈과 출처가 명확한 표시용 접미부만 동등화한다. 법률명, 일부/전부개정, 제정/폐지, 실제 대상의 차이는 유지한다. 괄호 안 전체를 삭제하거나 유사도로 같은 제목이라고 판단하지 않는다. 발의자 표기가 본문 필드로 분리돼 있다면 제목 장식의 중복 설명만 제거하고 실제 발의자 변경은 남긴다.
 
-작은 순수 함수 `selectNotificationChangeDetails`를 제안한다. 범용 룰 엔진이나 새 Nest 서비스는 필요하지 않다.
+기존 archive upsert canonicalization은 일부 발의자 접미부를 이미 제거한다. 알림 필터가 입력에 없는 차이를 새로 감지할 수는 없다. 저장 이벤트 생성 단계의 정보 손실 보완은 별도 작업으로 기록하고 이번 범위에서 canon을 변경하지 않는다.
+
+### 6.2 날짜와 예고 기간
+
+- **`proposalDate`**, **`referralDate`**: 허용된 형식의 유효한 연·월·일 tuple로 비교한다. 예: `2026. 12. 1.`과 `2026-12-01`은 같다. 실제 일자가 다르면 전달한다. locale 의존 `Date.parse`, 불가능한 날짜의 자동 보정, 날짜 없는 텍스트의 추측 파싱은 피한다.
+- **`noticePeriod`**: 시작일·종료일을 각각 비교한다. 표기·구분자만 바뀌고 같은 기간이면 제외한다. 시작일 이동, 종료일 연장/단축, 유효한 신규 기간은 전달한다. 당장 open/ended 분류가 같아도 날짜가 실제로 다르면 제거하지 않는다.
+- 단일 날짜·부분 기간·명시적 시각·파싱 실패는 확실한 비교 근거가 부족하면 `unknown`으로 유지한다. 날짜만 추출하고 나머지 의미 있는 조건/시각을 버려 같은 값으로 만들지 않는다.
+- 누락→날짜는 실제 신규 사실인지 늦은 수집인지 구분해야 한다. 같은 사실의 복구가 출처/기존 상태로 확인된 때만 보강으로 제외한다. 최초 회부일 추가가 실제 회부를 뜻하면 알린다.
+
+현재 `backend/src/utils/consultation-kind.ts`의 `classifyConsultation`을 상태 해석에 재사용한다. 내부 `periodDates`는 공개 함수가 아니고 문자열 안의 날짜를 추출하는 함수이므로 곧바로 엄격한 기간 동등성 검사로 쓰지 않는다. 정확히 맞는 부분만 공통 typed parser로 추출하고 기존 분류 테스트를 유지한다. `consultation-sql.ts`의 SQL 분류/필터 의미는 바꾸지 않는다.
+
+### 6.3 위원회
+
+- **`committee`**, **`contentCommittee`**: 공백과 검증된 동일 기관의 표시 별칭만 동등화한다. 다른 기관, 소관 변경, 특별위원회 전환은 전달한다.
+- `위원회` 접미부 일괄 삭제, 부분 문자열 매칭, 과거 기관명과 개편 후 기관명의 무조건 동일시는 하지 않는다. 별칭은 실측 근거가 있는 작은 상수 목록만 사용한다.
+- 두 필드가 같은 위원회 사실을 동시에 바꾸면 알림 설명은 한 번만 만든다. 원본 필드 참조는 둘 다 보존한다.
+- content 쪽에 같은 위원회가 뒤늦게 채워지고 현재 committee 값은 그대로라면, 같은 시점·같은 역할의 동일 기관임이 확인된 경우 중복 보강으로 제외할 수 있다. 두 필드의 역할/시점이 다르거나 충돌하면 `unknown`으로 남긴다.
+
+### 6.4 제안자
+
+- **`proposer`**: 공백·확인된 표시 래퍼만 정리한다. 인명, 대표발의자, 공동발의 인원, 정부/위원회 명의가 달라지면 전달한다.
+- 명시적으로 구조화된 목록인 경우에만 대표발의자·인원은 별도 보존하고, 공동발의자 목록의 순서만 다른 경우를 동등 처리한다. 임의 쉼표 분리나 문자열 정렬로 동일인을 추측하지 않는다. parser가 없거나 해석이 모호하면 그대로 전달한다.
+- **`proposerCategory`**: 실제 수집 enum/코드의 검증된 동의 표기만 매핑한다. 의원↔정부↔위원회처럼 실제 구분이 바뀌면 전달한다. 이름이 비슷하다는 이유로 범주를 합치지 않는다.
+
+### 6.5 회기와 식별자
+
+- **`proposalSession`**: 국회 대수, 회기 번호, 정기/임시 구분을 제공된 범위에서 보존해 비교한다. 충분한 맥락에서 같은 회기의 띄어쓰기·표기 차이만 제거한다. `제439회`만 추출하고 대수/구분 차이를 버려 동등 처리하지 않는다. 한쪽 정보가 부족하면 `unknown`이다.
+- **`billNumber`**: 표시 라벨/공백 차이가 확인된 경우만 제거하고 값 자체는 문자열로 비교한다. 선행 0이나 자릿수·접두부를 숫자 변환으로 지우지 않는다. 같은 법안의 번호가 실제 바뀌면 식별 정정/번호개편 사건으로 전달한다.
+- **`num`**: 소스에서 `row.noticeNum`을 담는 LawCast 기록 키다. UI 라벨과 달리 `billNumber`와 혼동하지 않는다. 값이 바뀌면 높은 중요도의 식별 변경으로 보호하고, 단순 숫자 표기 차이만 엄격한 타입 검증 후 동등 처리한다.
+- **`contentId`**: PAL 타깃 식별자다. 같은 ID의 바깥 공백만 다르면 제외한다. null→ID는 기술적 보강과 참여 기회를 구분한다. 기존과 같은 참여 경로의 늦은 보강임이 확인될 때만 제외하고, 신규 PAL 전환·참여 가능 진입 또는 판정 불명이면 기존 이관 알림을 유지한다. 서로 다른 비어 있지 않은 ID는 식별/링크 변경으로 전달한다.
+
+### 6.6 상태와 관리 시각
+
+- **`isDone`**: 엄격하게 파싱한 boolean 방향으로 판단한다. false→true 종료/처리 상태 변경과 true→false 재개를 구분한다. `Boolean('false')` 같은 coercion은 금지한다. 이를 법률안 가결·폐기라고 표현하지 않는다.
+- **`lifecycleStatus`**: 실제 상태 전환은 보호한다. `active`→`source_deleted`, `renumbered`, 복구 등은 방향별 사건으로 남긴다. 같은 enum의 표기 차이만 동등 처리하며 알 수 없는 상태를 임의의 active로 정규화하지 않는다.
+- **`sourceDeletedAt`**: 같은 lifecycle의 삭제 감지 시각만 정정된 경우 관리 변경으로 제외할 수 있다. 같은 순간의 timezone 표기 차이도 제외한다. 다만 최초 삭제/복구와 함께 바뀌었거나 이전 lifecycle을 모르면 사건 또는 `unknown`으로 유지한다. timezone 없는 시각은 임의 timezone을 대입하지 않는다.
+
+삭제 사건을 감지 시각 필드 제거 후 다시 추정하면 놓칠 수 있다. **항상 원본 전체 맥락에서 사건을 먼저 결정하고 관리 필드를 나중에 제거한다.** 기존 소스 삭제 이중 확인은 유지한다.
+
+### 6.7 보강과 불명확한 입력의 공통 규칙
+
+- `added`/`removed`/`modified`는 diff 형태이지 중요도가 아니다.
+- 같은 사실의 다른 필드/출처 보강이나 복구 전용 작업임이 확인됐고, 참여·내용·식별·lifecycle 사건이 없을 때만 `enrichment_only`로 제외한다.
+- 빈 값으로 지워진 본문·위원회·기간은 파싱 실패일 수도 있으므로 일괄 묵음하지 않는다. 품질 이상 이유를 기록하고, 재확인 큐가 없는 초기 구현에서는 중립적인 확인 필요 알림을 유지한다.
+- 신규 필드, 실패한 parser, 누락된 before/after, 불완전한 맥락은 `unknown`으로 전달한다. 모든 규칙에 대해 빈 값 처리를 명시한다.
+
+## 7. 최종 구현 구조
+
+### 7.1 입력·출력과 소유권
+
+작은 `change-notification-policy.ts` 순수 모듈이 필드 판정과 이벤트 결정을 소유한다. 고정된 16개 필드의 명시적 switch/함수 조합으로 충분하다. 범용 규칙 엔진, single-implementation interface, 필드별 설정 UI, 신규 Nest 서비스는 만들지 않는다.
+
+입력은 full details, 원 event 식별자/type/source, 필요한 전후 snapshot context다. 두 append 경로에서 이미 가진 체인 헤드 기반 before와 실제 after를 전달한다. stale immutable DB 행을 최신 before로 대체하거나, 필요한 필드마다 DB를 재조회하지 않는다. 변경되지 않은 위원회·기간·ID·lifecycle도 context에 포함해야 보강/상태를 구별할 수 있다. canon 처리로 이미 잃은 정보는 추측하지 않는다.
+
+출력은 이벤트 `deliver/suppress`, 필드별 `reasonCode`, `visibleFields`, 보호할 복수의 `semanticEvents`, `policyVersion`이다. 별도 숫자 중요도 threshold는 두지 않는다.
 
 ```typescript
-const visibleDetails = details.filter((detail) => {
-  if (detail.fieldPath !== 'proposalReason') return true;
-  return !isProposalReasonPresentationOnly(
-    detail.beforeValue,
-    detail.afterValue,
-  );
-});
-
-if (visibleDetails.length === 0) {
-  recordDecision('suppressed_presentation_only');
-  return;
-}
-
-queueNotification({
-  ...originalPayload,
-  changedFields: visibleDetails.map((detail) => detail.fieldPath),
-});
+const semanticEvents = deriveSemanticEvents(input);
+const fieldDecisions = input.details.map((detail) =>
+  evaluateFieldChange(detail, input.context),
+);
+const visibleFields = collectSubstantiveOrUnknownFields(fieldDecisions);
+const deliver = semanticEvents.length > 0 || visibleFields.length > 0;
 ```
 
-이 코드는 설계 예시이며 아직 서비스에 적용하지 않았다. 실제 계약은 full details가 검증된 경우에만 위 gate를 실행한다. detail이 누락되거나 legacy 호출이 기존 changedFields만 제공하면 **기존 전송을 유지**한다. 빈 details를 “중요한 변경 0개”로 오해하지 않는다.
+예시는 설계이며 서비스 구현은 아니다. full details/context 계약 검증에 실패한 legacy 입력은 위 계산으로 억제하지 않고 기존 전달을 유지한다. 이벤트의 전체 `changedFields`와 `details`가 일치하는지도 검증한다. 일부 detail만 전달돼 남은 중요 필드를 놓치는 경우를 방지한다.
 
-- 기존 source/created/suppression 게이트는 유지한다.
-- 전체 저장 필드와 알림용 필드를 구별한다. timeline·revision·hash에는 원본을 쓰고 메시지의 변경 필드/개수에는 projection을 쓴다.
-- 남은 필드가 있으면 eventId/hash/height/detectedAt은 원 이벤트를 유지한다. 비교 링크도 원 revision을 가리킨다.
-- 삭제/종료/이관 판정에 쓰는 필드는 제거하지 않는다. 기존 NSM→PAL 플래그도 유지한다.
-- suppressed 이벤트는 큐에 들어가기 전에 제거하므로 Discord/Web Push의 단건·디제스트 수와 링크에 다시 섞이지 않는다.
-- 혼합 이벤트는 양쪽 채널에서 `proposalReason`을 실질 변경 필드로 표시하지 않게 한다.
-- 보호된 lifecycle/explicit 사건은 detail 누락이나 예상 밖의 구조 때문에 억제하지 않는다.
+### 7.2 상태 사건과 카테고리
 
-주요 소스 위치는 위 SHA 기준이다.
+- `classifyConsultation(before, todayAtDetection)`와 `after`는 **같은 감지 시각의 KST 날짜**로 평가한다. 양쪽에 서로 다른 날을 대입해 단순 시간 경과를 수집 변경으로 만들지 않는다. 수동 재생도 고정 감지 시각을 사용한다.
+- 실제 기간 변경은 consultation 분류가 같아도 전달한다. 반대로 ID 추가만 있고 참여 상태가 불명이면 기존 전환 알림을 유지한다.
+- 종료·재개, PAL 전환, 기간 변경, 삭제·복구·번호개편을 별도 의미로 표현한다. 불명 상태는 확정적인 종료/삭제 대신 중립적인 상태 변경 안내로 표시한다.
+- 현재 `getChangeNotificationCategory`는 `isDone` 필드가 있으면 무조건 ended로 분류한다. 최종 구현은 필드 존재가 아닌 판정 결과의 방향을 사용해야 한다. 번호개편은 source_deleted와 같은 문구로 단정하지 않는다.
+- 기존 배치의 삭제 우선 정책은 유지하되 같은 법안의 동반된 중요한 내용/기간 변경을 삭제 알림 설명과 링크에 보존한다. 원 payload를 버려 설명까지 사라지게 하지 않는다.
+- 카테고리는 transport 표현이며 중요도 판정기를 대체하지 않는다. 단건 push가 기존 helper로 독립 재판정하고 digest만 새 semanticEvents를 쓰는 불일치를 방지한다.
 
-- `backend/src/modules/notice/notice-archive.service.ts:2632,2945`: 두 append/dispatch 경로.
-- `backend/src/modules/change-tracking/change-tracking.service.ts:794`: 기존 공통 dispatch gate.
-- `backend/src/utils/proposal-reason.utils.ts`: 원문/체인 비교 규칙. 기존 함수의 동작은 유지한다.
-- 제안 파일 `backend/src/modules/notification/change-notification-policy.ts`: 알림 전용 normalizer와 필드 projection.
-- `backend/src/modules/notification/notification.service.ts`: payload 계약과 표시 필드.
-- `backend/src/modules/notification/notification-batch.service.ts:470`: 기존 카테고리/디제스트. 별도 중요도 판정 복제 없이 projection 결과 사용 여부를 검증한다.
-- `backend/src/modules/notification/web-push-notification.service.ts:147`: 같은 projection 결과 전달 확인.
+### 7.3 집계·표시·불변식
 
-## 7. 좁힌 실행 로드맵
+알림에서 같은 의미의 위원회/날짜 보강을 합치더라도 원 eventId/hash/height와 필드 참조는 유지한다. 메시지의 변경 필드/사건 수와 원 diff 필드 수는 별도로 표시한다. timeline 비교 링크는 원 revision을 가리키므로 일부 표시 차이가 보일 수 있으며 이를 이력 손상으로 오해하지 않게 한다.
 
-### P0 — 운영 사례를 회귀 fixture로 고정, 반나절–1일
+suppressed 이벤트는 기존 큐 앞에서 제거해 디제스트 건수·링크에 섞이지 않게 한다. 단건/디제스트/Discord/Web Push는 같은 policy result를 소비하고 원 `changedFields`로 다시 중요도를 판단하지 않는다. 새 필드와 불명 입력의 fallback은 공통 policy 경계에 둔다.
 
-- 363건 전체 제외 후보와 1,438건 혼합 후보의 분류를 안정된 eventId/전후 값으로 재생한다. 실제 구현용 fixture는 필요한 익명 법안 텍스트만 선별한다.
-- 순수 공백, 표제 추가/삭제/교체, 본문 수정 동반, 숫자 보호, 빈 값·누락 계약을 확정한다.
-- Python 진단의 7/30/90일 결과와 TypeScript 구현 결과를 동일 고정 입력으로 비교한다. 움직이는 운영 DB에서 수치만 비교하지 않는다.
-- 완료 조건: 표시 차이의 정의와 반례가 테스트로 고정되고 서비스 코드 변경 범위가 확정된다.
+변경 이력·해시·요약 초기화와 일반 신규/제안이유 복구 알림·토론 인용 알림은 유지한다. 메모리 큐와 기존 30초/120초 디제스트·retry/backoff도 재사용한다.
 
-### P1 — 공통 전송 필터 구현, 1–2일
+### 7.4 변경 파일
 
-- 두 append 경로가 full details를 전달하게 한다.
-- 순수 normalizer/projection을 추가하고 dispatch에서 기존 게이트 뒤에 적용한다.
-- 무의미한 proposalReason만 제거하고, 남은 변경이 없을 때만 전송 제외한다.
-- 명확한 reason code와 집계 로그를 남긴다. 본문 전체, webhook URL, push endpoint/auth는 로그에 넣지 않는다.
-- 기존 큐, 30초 quiet/120초 max-wait 디제스트, 전송 retry/backoff를 재사용한다.
-- 완료 조건: 전 채널의 단건/디제스트에서 같은 결과가 나오고 append/hash/timeline/요약 상태의 기존 동작이 유지된다.
+- `notice-archive.service.ts`의 두 append/dispatch 경로: full details와 최소 전후 context 전달.
+- `change-tracking.service.ts`의 공통 dispatch: 기존 게이트 뒤에 policy 호출과 reason 기록.
+- 신규 `notification/change-notification-policy.ts` 및 `.spec.ts`: 16개 필드 판정, semanticEvents, projection.
+- `utils/consultation-kind.ts` 및 소유 테스트: 정확히 필요한 parser를 공유할 때만 작은 추출. 기존 분류 의미 유지.
+- `notification.service.ts`, `notification-helpers.ts`, `notification-batch.service.ts`, `web-push-notification.service.ts`: 동일 policy result와 상태 방향·중복 없는 표시를 사용.
+- 기존 diff/canon helper와 hash payload는 변경하지 않는다. 초기 단계에는 DB migration이나 별도 큐를 추가하지 않는다.
 
-### P2 — 고정 재생과 짧은 shadow 검증 후 적용, 반나절–1일 + 24–72시간 관찰
+## 8. 최종 실행 로드맵과 검증
 
-- 90일 고정 fixture 재생으로 드문 표제 삭제/왕복 사건까지 검증한다.
-- 운영에서는 짧은 shadow 구간에 같은 판정을 계산하되 기존 전송을 유지해 예외·부하·최근 입력 형태를 확인한다. shadow/enforce 모드가 필요하면 작은 스위치 하나만 둔다.
-- 단순 표제/공백 필터 때문에 일률적으로 7–14일을 기다리지는 않는다. 최근 7일 전체 제외 후보가 1건이라 짧은 관찰만으로 과거 사례를 대체할 수는 없으므로 고정 재생이 필수다.
-- 완료 조건: 반례 오억제 0, known presentation fixture 미검출 0, 두 채널의 결과 일치, 기존 DB/전송 회귀 통과.
+### P0 — 모든 필드의 기준선·fixture, 1일
 
-### P3 — 배포 및 운영 판정 확인
+- 기존 90일 운영 결과는 제안이유 필터 효과의 근거로 보존한다. **363건을 전체 필드 필터의 총 절감량으로 확대 해석하지 않는다.** 이번 문서 수정에서 운영 DB를 다시 조회하지 않았다.
+- 구현 착수 시 같은 read-only 제한으로 다른 15개 필드의 값쌍·source·추가/수정/삭제·혼합 조합을 집계한다. 각 필드별 equivalent/enrichment/substantive/unknown 수를 별도 산출하고 합계 중복 이벤트를 제거한다.
+- 위원회 배정, 제안자 변경, 회기 정보 부족, 기간 연장/단축, sourceDeletedAt-only, 번호개편과 복구는 현재 90일 표본에 없더라도 과거/합성 fixture로 보강한다.
+- 희소 필드는 실제 source parser/enum 근거가 확인될 때까지 기본 전달로 둔다. 별칭·보강 정책별 근거를 기록한다.
+- 완료 조건: 16개 필드와 fallback의 기대 결과가 고정되고, 규칙별 예상 제외 후보와 미확정 사례가 분리된다.
 
-- backend patch version, 필수 검증, 서명 PR·릴리스 및 루트 포인터 승격 절차를 따른다. 루트 main push deploy와 운영 버전 확인까지 수행한다.
-- `suppressed_presentation_only`, `projected_presentation_field`, `kept_missing_details`, `kept_numeric_change`를 원인별 집계한다.
-- 중요한 실제 변경이 억제되면 새 gate만 해제해 기존 전송으로 되돌린다. 기존 백필 제외와 suppression은 유지한다.
-- 이미 억제된 이벤트를 무차별 재발송하지 않는다. 누락 사례만 검토해 필요 시 원 revision 링크로 제한적으로 알린다.
+### P1 — 공통 정책·텍스트·형식 동등성, 1–2일
 
-**첫 구현은 P0–P2, 배포 지시는 별도 P3다.** 개발 소요는 약 2–4일, 운영 관찰은 별도이며 실제 작업·리뷰 상황에 따라 조정한다.
+- full details/context 계약, 공통 판정 출력과 전 채널 연결을 먼저 만든다.
+- 제안이유·제목의 확실한 표시 차이, 엄격한 날짜/기간·동일 식별자/boolean의 형식 차이를 처리한다. 나머지 필드는 명시적 unknown fallback을 구현한다.
+- 숫자·조문·기관명·부정 변경, parser 실패, 불완전 detail은 전달한다.
+- 완료 조건: 보호 대상 실제 변경 누락 0, known presentation fixture 미검출 0, 전체 필드 커버리지 검사 통과.
 
-### 별도 후속 범위
+### P2 — 맥락 기반 전환·보강·중복 설명, 1–2일
 
-- 최초 제안이유 보강, 메타데이터 전반의 중요도, PAL 참여 가능 여부 재정의는 이번에 차단하지 않는다.
-- 인접 이벤트 통합, 숫자 외 의미 분석, 기호/인코딩 복구, AI 판정, 구독 개인화, 영속 outbox는 별도 필요가 확인될 때 다룬다.
-- 제안이유 복구 후 일반 신규 알림을 보내는 `crawling-scheduler-proposal-retry.ts` 경로도 이번 필터로 통째로 막지 않는다. 신규/복구 알림과 변경 알림은 계약이 다르다.
+- 종료/재개/참여 가능 진입/기간 변경/삭제/복구/번호개편을 원본 context에서 추출한다.
+- 위원회 중복 보강, 확인된 발의자·회기 표시 차이, 삭제 시각-only 보정을 적용한다. 증거 없는 별칭·보강 추정은 넣지 않는다.
+- `isDone` 방향과 혼합 이벤트의 표현을 단건·디제스트 양쪽에 통합한다.
+- 완료 조건: 필드가 전부 projection에서 빠져도 중요한 semanticEvent가 있으면 반드시 전달하고, 같은 사건의 중복 설명은 줄어든다.
 
-## 8. 필수 검증과 롤백 조건
+### P3 — 고정 재생·shadow·회귀, 1일 + 24–72시간 관찰
 
-### 정책 단위 테스트
+- 고정된 동일 입력으로 TypeScript 결과와 사람이 검토한 기대 판정을 비교한다. 움직이는 운영 DB의 총수만 비교하지 않는다.
+- 짧은 shadow에서 현재 전송은 유지하고 새 판정/이유를 기록한다. 신규 규칙은 통과한 field family부터 적용하고 미통과 그룹은 전달 fallback으로 둔다. 필요하면 policy mode 하나만 사용하며 영구 필드별 설정 체계는 만들지 않는다.
+- 소스·필드 그룹별 suppress/project/keep_unknown/semantic_event를 집계한다. 원문 전체·webhook URL·push endpoint/auth는 기록하지 않는다. 이벤트 수와 메시지/수신자 수는 구별한다.
+- 완료 조건: 반례 오억제 0, 전 채널 판정 일치, 기존 append/hash/timeline/요약 및 큐 종료 동작 보존.
 
-- spaces/tabs/CRLF/LF/NBSP/지정 zero-width 차이와 단어 사이 공백 삽입·삭제.
-- 문두/독립 행 표제 추가·삭제·교체, 본문 안의 같은 문구는 보존.
-- 긴 표제 경계의 조사·접속 표현, 빈 본문, null/누락은 기존 전달.
-- 숫자·금액·비율·조문·부정·기관명 변경, 표제와 본문 수정의 혼합은 전달.
-- `1 0`/`10`, `1\n2`/`12`를 같다고 처리하지 않음.
+### P4 — 배포·관측·되돌리기
 
-### 통합 및 전송 테스트
+backend 버전은 변경의 외부 계약에 따라 결정한다. 종료/재개/번호개편 등 새 알림 의미가 추가되는 최종안은 non-breaking feature로 minor를 기본 검토하고, 표현 계약을 유지하는 필터 수정만 별도 릴리스한다면 patch를 검토한다. 버전 태그 중복과 서명 PR/릴리스·루트 포인터 승격·main push deploy 결과를 확인한다.
 
-- proposalReason만 presentation-only: queue 및 Discord/Web Push에 전달되지 않음.
-- proposalReason presentation-only + 다른 필드: 이벤트 유지, 알림 필드에서 proposalReason만 제외.
-- 이미 제외된 created/bootstrap/복구가 다시 살아나지 않고, 바로 뒤 실제 변경은 정상 전달.
-- 단건 및 디제스트의 건수·URL·변경 필드가 projection과 일치.
-- 디제스트 종료 시 timer가 정리되고 shutdown flush의 기존 동작 유지.
-- 실제 SQLite e2e에서 알림 제외 후에도 원 event/detail, event hash/체인 검증, revision, 요약 초기화가 기존과 동일.
+관측 중 중요한 변경 누락이 확인되면 새 policy gate만 해제해 기존 전달로 복귀한다. 기존 bootstrap/백필/폭주 suppression은 유지한다. 억제됐던 이벤트는 무조건 일괄 발송하지 않고 필요한 누락만 검토해 원 revision 링크로 보완한다. 저장 형식은 바꾸지 않아 down migration은 필요하지 않다.
 
-구현 후에는 관련 Jest 및 정책 spec부터 실행하고 backend `npm run check`, lint/build/test, 소유 e2e와 루트 가이드라인 checker를 통과시킨다. 이번 문서 수정은 이 구현 검증을 완료했다는 뜻이 아니다.
+예상 개발은 **4–6일 + 운영 관찰·리뷰/배포 대기**다. 첫 구현에 AI·구독 UI·영속 outbox를 넣지 않는다. 실측 근거가 없는 alias/parser 구현 비용은 별도 산정하며 기본 전달로 종료할 수 있다.
 
-롤백은 알림 policy gate만 우회하거나 해당 코드 릴리스를 이전 버전으로 되돌리는 방식이다. DB/체인 포맷을 바꾸지 않으므로 데이터 down migration이나 과거 이벤트 재작성은 필요하지 않다.
+### 필수 검증 목록
+
+- `DEFAULT_TRACKED_FIELDS` 전부의 판정 소유권을 검사하고 새 필드 추가 시 테스트가 알려주도록 한다. 런타임에는 unknown으로 전달한다.
+- 각 필드에서 형식만 동일/실제 값 변경/최초 보강/빈 값 삭제/파싱 실패를 테스트한다. 회기·번호의 정보 손실과 대표발의자/인원 손실 반례를 포함한다.
+- 기간이 달라졌지만 open 분류가 같은 경우, 같은 순간의 timezone 표기, 날짜만으로 비교하면 틀리는 명시 시각, 윤년/불가능한 날짜를 검증한다.
+- false→true/true→false, 같은 시각 기준 consultation 전환, 삭제/복구/번호개편, sourceDeletedAt-only 및 lifecycle 맥락 누락을 검증한다.
+- 의미 없는 필드만 있으면 미전송, 중요한 필드/semanticEvent/unknown 하나라도 있으면 전송한다. 서로 다른 변경을 noticeNum 하나로 dedupe하지 않는다.
+- `제안이유 + 기간 단축`, `위원회 보강 + 실제 제안자 변경`, `삭제 + 내용 수정`, `contentId 보강 + 새 참여 기회`의 혼합을 검증한다.
+- Discord/Web Push 단건·디제스트의 필드·사건·건수·비교 링크 일치와 shutdown timer 정리를 검증한다.
+- 실제 SQLite e2e에서 원 event/detail/height/hash 검증, head revision, 요약 초기화가 기존과 같음을 증명한다.
+
+관련 Jest·정책 spec 후 backend `npm run check`, lint/build/test, 소유 e2e와 루트 가이드라인 checker를 실행한다. 이번 문서 검증은 아직 없는 policy의 구현 검증이 아니다.
 
 ## 9. 증거와 재현
 
@@ -279,3 +324,82 @@ python3 _workspace/change-notification-prod-20261211/test_analysis.py
 원격 집계는 exit 0, `readTransactionSeconds=3.69`였다. 진단 테스트는 **18개 표시/반례 케이스 + 2개 숫자 보호 단정**이 통과했다(`Ran 2 tests`, `OK`, exit 0). 이는 설계용 진단 검증이며 아직 없는 backend policy의 구현 테스트가 아니다. 앞선 현행 backend 기준선은 6 suites/114 tests 통과였다.
 
 운영 진단의 공백 정규화는 `whitespace_only`, 표제 제거까지 필요한 경우는 `heading_and_whitespace_only`로 분류한다. 양쪽 비교의 비어 있지 않은 본문이 같아야 후보로 계산한다. 이 필드 외 다른 detail이 하나라도 있으면 mixed로 분류했다. 기존 런 단위 suppression 이력이나 실제 채널별 발송 내역을 분석 결과에 포함했다고 주장하지 않는다.
+
+## 10. Independent policy prototype (2026-12-11)
+
+The pure module `backend/src/modules/notification/change-notification-policy.ts`
+and its co-located Jest spec now implement the independent decision seam. No
+producer, dispatch gate, transport, database schema or hash/canon function imports
+or invokes the new policy. Deployment and notification behavior are unchanged.
+
+### Implemented boundary
+
+- All 16 tracked fields have explicit ownership, with unknown fields and
+  incomplete/mismatched details failing open.
+- Proposal presentation comparison preserves numeric tokens and meaningful
+  punctuation; typed dates/periods reject invalid calendar values and extra
+  conditions instead of silently truncating them.
+- Identity changes, directed lifecycle/ending/reopening events, and consultation
+  transitions use full available context and a fixed detection date in KST.
+- Deletion timestamp-only corrections require stable deleted lifecycle context.
+- Unproven aliases, proposer-list parsing, cross-field enrichment and committee
+  role equivalence deliberately remain deliverable. They need source evidence
+  before automatic suppression; this prototype does not invent such evidence.
+- No database calls, network calls, timers, wall-clock reads or input mutations
+  occur inside the policy.
+
+### History-derived regressions
+
+The existing local SQLite snapshot was read in `mode=ro`. Its recent changes
+cover 12 fields; older invalidation events add lifecycle and deletion-time
+coverage. `num` and `proposerCategory` edge cases are synthetic because matching
+historical changes were not established in this investigation.
+
+Minimized cases retain local event IDs, edit structure and essential values,
+not complete proposal bodies or actual proposer identities. Examples include:
+
+- `50574/50575`: dotted versus ISO proposal dates, plus a separately unproven
+  session expansion that must not be erased by a lossy session parser.
+- `55549/52975`: genuine period extensions.
+- `49503`: ministry versus committee is an institution change, not an alias.
+- `56971`: PAL/committee/referral/period additions accompany proposal heading
+  noise; only the proposal field is projected out.
+- `56490`: one-digit article reference change remains deliverable.
+- `56489`: heading insertion plus conjunction edits remains deliverable.
+- `56662`: inspection of the actual record corrected an initially oversimplified
+  fixture. A full stop moved across the article-reference parentheses, so this
+  is not a whitespace-only case.
+- `47467/47469`: older explicit deletion events remain protected.
+
+The actual unminimized local input was also evaluated for 19 selected events;
+all decisions matched the reviewed expectations. Only IDs, decisions and reason
+codes were written to `local-history-replay.json`, not the complete input text.
+These are local snapshot IDs, not production IDs from the earlier report.
+
+An attempted fresh production export was rejected by automatic review because
+it would copy before/after contents into a local fixture. Approval was requested;
+no alternative production export was attempted. The local-snapshot evaluation is
+not presented as a fresh production replay.
+
+### Reproduction
+
+```bash
+cd backend
+NODE_OPTIONS=--experimental-vm-modules npx jest --runInBand --silent \
+  --testPathPatterns='change-notification-policy.spec.ts$'
+```
+
+Verification artifacts live under `_workspace/notification-policy-unit-20261211/`.
+`VERIFICATION.txt` records exact commands, baseline/modified results, strict
+compiler and lint/build checks, mutation controls and a hash-guarded rollback on
+an independent copy. The working module remains present and disconnected from
+production dispatch.
+
+Final prototype validation: 137 independent Jest tests passed, with 95.29% branch
+and 99.39% line coverage. The actual local replay matched all 19 reviewed events.
+Always-deliver and always-suppress mutants failed 33 and 85 tests respectively.
+Both strict compilers, lint, check and build passed. The initial full regression
+run encountered local socket EPERM; its socket-enabled rerun passed all 130
+suites / 1,858 tests. No tests or discovery were weakened.
+
+See [local history refinement](local-history-refinement.md) for the subsequent full-corpus audit and independent policy version 2.
