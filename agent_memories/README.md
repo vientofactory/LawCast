@@ -341,6 +341,8 @@ agent_memories/
 
 ### `19-change-notification-exclusion/` — 백필 이벤트 알림 제외 계획
 
+- [Read-only shadow observation](19-change-notification-exclusion/shadow-observation.md): isolated live-DB observer, atomic cursor/context evidence, prospective sampling and fail-closed merge-review gates.
+
 - [전체 필드 설계·운영 분석](19-change-notification-exclusion/importance-filter-roadmap.md): 16개 추적 필드의 의미 판정 설계와 운영 DB 분석, 독립 프로토타입의 검증 기록.
 - [로컬 DB 전량 검증](19-change-notification-exclusion/local-history-refinement.md): 55,362개 이벤트의 고정 입력 비교, 위원회 표기 정규화와 정보 손실 방지 검증.
 - [전송 경로 연결·검증](19-change-notification-exclusion/delivery-integration.md): 정책 v3의 실제 코드 연결, 57개 mock 자료·78개 전송 시나리오, 종료 drain 및 롤백 검증. 운영 배포 없음.
@@ -654,6 +656,12 @@ agent_memories/
 - [Implementation and verification](90-hashguard-adaptive-discussions/implementation-and-verification.md): SDK 2.0.0 assessment-first worker/fallback flow, context/IP-bound single-use introspection, required discussion-write proofs, in-form security feedback, real local HTTP and browser regression coverage, and independent-copy rollback. Local changes only; deployment unchanged.
 
 ## 91 — Frontend Design MCP
+
+- [MCP module structure](91-frontend-design-mcp/module-structure.md): responsibility-based source directories, stable launchers/exports, clean generated builds and packed-consumer behavior parity.
+
+- [Button cursor affordance](91-frontend-design-mcp/button-cursor.md): full source inventory, shared enabled-pointer ownership, MCP static and browser validation, disabled/loading and offline coverage.
+
+- [SvelteKit/CSS design-debt audit](91-frontend-design-mcp/design-debt-audit.md): all-source inventory, Tailwind v4 token and CSS apply parity, explicit active/legacy counts, semantic switch cleanup and retained validation evidence.
 
 - [CSR loading hierarchy and verification](91-frontend-design-mcp/csr-loading-ux.md): shared initial/append history skeleton, local busy/live semantics, MCP 0.1.8 async-loading rules, 189 selected Playwright passes, 55 MCP tests and follow-up-only rollback preserving prior SSR savings. Uncommitted; not deployed.
 
