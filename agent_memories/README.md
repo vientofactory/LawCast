@@ -341,7 +341,7 @@ agent_memories/
 
 ### `19-change-notification-exclusion/` — 백필 이벤트 알림 제외 계획
 
-- [Read-only shadow observation](19-change-notification-exclusion/shadow-observation.md): isolated live-DB observer, atomic cursor/context evidence, prospective sampling and fail-closed merge-review gates.
+- [Read-only shadow observation](19-change-notification-exclusion/shadow-observation.md): isolated live-DB observer, atomic cursor/context evidence, separate whole-event/digest-projection review cohorts and parity-checked evidence-preserving upgrades.
 
 - [전체 필드 설계·운영 분석](19-change-notification-exclusion/importance-filter-roadmap.md): 16개 추적 필드의 의미 판정 설계와 운영 DB 분석, 독립 프로토타입의 검증 기록.
 - [로컬 DB 전량 검증](19-change-notification-exclusion/local-history-refinement.md): 55,362개 이벤트의 고정 입력 비교, 위원회 표기 정규화와 정보 손실 방지 검증.
