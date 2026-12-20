@@ -24,6 +24,11 @@
 
 - [Discussion refresh motion](65-ui-layout-redesign/discussion-refresh-motion.md): static notice discussion refresh icon, single mouse-hover turn, no loading-state replay, reduced-motion/touch regressions and release proof.
 
+## Frontend SEO and public HTML cache release
+
+- [Implementation and independent SEO review](107-rich-results-metadata/implementation.md): archived-bill semantics, missing-source descriptions, preserved keyboard focus, exact reviewed MCP subjects and retained original publication evidence.
+- [Signed release and production verification](108-public-html-cache-release/verification.md): frontend 4.2.7 plus MCP 0.7.5, preserved signed PRs, complete gates, exact Production SHA, NRT MISS/HIT/private bypass probes and scoped root follow-up with backend deferred.
+
 ## Crawling legal notice
 
 - [Research and implementation](96-crawling-legal-notice/research-and-implementation.md): source-backed legal notice, bill/public-domain distinction, search fair-use limits and unverified operational claims.

@@ -1,0 +1,54 @@
+# Frontend SEO and public HTML cache release
+
+## Scope and signed source
+
+The release includes frontend SEO PR #252 and public HTML cache PR #253. Backend PR #274 was inspected read-only and remains OPEN/HOLD; it is excluded from this release. The existing backend observation root PR #118 and other worktree changes are preserved separately at the user's request.
+
+- Frontend release: `frontend-v4.2.7`, merge `72ffa5658ddedd1a258674b7e5786d801e862559`.
+- Two parents: previous main `9d92937d0be670a01befb5e8a5eff5803fd77eba`, reviewed integration head `ea6ab42b622fd56081980629967ae92b4225746e`.
+- The integration preserves original signed cache commit `2c4f7768f57754ad356a2bc54d0e0d9b55f7dcad` and SEO commit `61f9dd5d5b3b6e6f15dc763707c1c5509d711a3f`. All exclusive source blobs match their reviewed originals. Only the two manifest/lockfile version conflicts resolve to 4.2.7.
+- MCP release: [frontend-mcp-v0.7.5](https://github.com/vientofactory/lawcast-frontend-mcp/releases/tag/frontend-mcp-v0.7.5), merge `55cb3afc0ac5f5883d819b1c9a5b3008278857e7`.
+- Authored, integration and merge commits plus annotated release tags verify against maintainer primary `9E6D413B62D9507D20BFF5247D8F151D0BBB09A1` and signing subkey `04B8807C90356AD507038C9B5833CA6C4D52602A`. Remote merge/tag objects match the verified local objects. No authored history is rewritten.
+
+## Quality and deployment evidence
+
+The integration and final main merge trees separately pass lint, type checks, build and the complete commit hook: 139 unit tests and 26 E2E suites / 2,074 cases, including eight real-backend cases at `https://lawcast-backend.viento.me/api`. The root guideline checker passes. npm 11.13.0 installation synchronizes the manifests and lockfile.
+
+[Integration CI attempt 2](https://github.com/vientofactory/LawCast-Frontend/actions/runs/50626429217/attempts/2) passes all 31 jobs. Attempt 1 fails one Firefox list-to-detail URL assertion at its original five-second limit. Original evidence is retained; no source, assertion or timeout changes are made. Twenty isolated repetitions and the complete rerun pass. The initial timing failure remains unexplained. The original configuration records trace only on retry while the required runner uses zero retries, so the original failed run has a screenshot/context but no trace. The diagnostic repetitions explicitly record traces.
+
+[Production deployment Actions](https://github.com/vientofactory/LawCast-Frontend/actions/runs/50634842354) succeeds for the exact release SHA. Pages Production deployment `23905cc3-2f08-41bd-913e-7709e1b0c044` reports success and commit `72ffa5658ddedd1a258674b7e5786d801e862559`; its immutable URL is https://23905cc3.lawcast-frontend.pages.dev. Production secret binding names/types remain unchanged and no runtime configuration is written. Cache Rules remain version 48, including the removal of only the forced HTML HTTP 200 TTL.
+
+[Main-push full regression CI](https://github.com/vientofactory/LawCast-Frontend/actions/runs/50634842491) also completes successfully for the exact release SHA, with every job successful. The production deployment and this complete regression run are separate checks.
+
+## Paired real GET observations
+
+The same URL list and NRT Cloudflare colo are used before and after deployment. Each phase makes 30 GETs without a user session or cookie jar. The public probe query is fixed as `lc_cache_probe=frontend-v4.2.7-integrated`; it is reused, not changed between repetitions. Bare URLs are also sampled. Authorization and Cookie values are synthetic fixtures, not credentials or an authenticated user session.
+
+| Sample | Before | After anonymous sequence | Synthetic Authorization / Cookie | Browser Cache-Control |
+| --- | --- | --- | --- | --- |
+| `/` | BYPASS | MISS, HIT Age 1, then HIT Age 5 after private probes | DYNAMIC / DYNAMIC, no Age | `private, no-store` after release |
+| `/legal` | BYPASS | MISS, HIT Age 1, then HIT Age 4 | DYNAMIC / DYNAMIC, no Age | `private, no-store` after release |
+| `/notices/2224110` | BYPASS | MISS, HIT Age 1, then HIT Age 4 | DYNAMIC / DYNAMIC, no Age | `private, no-store` after release |
+| `/sitemap.xml` | bare MISS, repeated HIT | bare EXPIRED, repeated HIT Age 1/2/5 | DYNAMIC / DYNAMIC, no Age | Existing public max-age/s-maxage about 3,599 seconds |
+| `/__data.json?x-sveltekit-invalidated=11` | DYNAMIC | DYNAMIC throughout | DYNAMIC / DYNAMIC, no Age | `private, no-store` |
+
+Both phases have zero HTTP errors: all 60 paired responses are HTTP 200. All ten synthetic private probes after deployment bypass shared cache. The nine controlled anonymous HTML probe requests produce six HITs; all six warmed repetitions HIT. This is **not an aggregate production hit ratio**: one colo, deliberately warmed URLs and a small sequential sample do not establish normal traffic reuse, other colos or authenticated-user behavior. HTML includes Cloudflare's per-request JSD ray after cache lookup, so raw response hashes differ even on HIT; no challenge, WAF or cache rule is changed to force equality.
+
+Public SSR verification confirms one title/canonical per page, WebSite without obsolete SearchAction on home, WebPage/Legislation plus BreadcrumbList on detail, and nonblank matching standard/OG/Twitter descriptions. The sitemap parses as a sitemap index.
+
+## Operational follow-up
+
+1. Verify targeted invalidation for corrections/deletions before increasing TTL. Refresh/verify the origin representation first; purge the changed HTML and meaningful revision/query variants, then check refill. Never restore the forced 200 TTL, which could override error/private storage policy.
+2. Coordinate sitemap origin snapshots and changed index/chunks before CDN invalidation. Purging only the CDN can refill an old instance snapshot; query changes do not distinguish sitemap cache keys.
+3. Keep HTML TTL at 300 seconds until freshness objectives and invalidation are proven. Then compare path/colo hit ratios, origin requests and correction latency over comparable periods of at least 48 hours. Assess home separately from detail.
+4. The tracked whole-workspace check still reports existing dirty/inaccessible/uninitialized worktrees. No reset, clean, stash, worktree deletion or backend feature promotion is used to hide them. Production deployment/GET success is distinct from final workspace reconciliation and root-pointer PR completion.
+
+## Rollback
+
+The previous frontend production source is `9d92937d0be670a01befb5e8a5eff5803fd77eba` / 4.2.5. Restore its behavior through a new-version signed feature PR, full gate and maintainer-signed --no-ff merge. Preserve existing tags and deployment protections. Do not automatically restore forced HTML HTTP 200 TTL. If private content is ever cached, prioritize the affected path's cache bypass and targeted invalidation; CDN purge cannot recall browser/PWA offline copies. No DB migration is introduced.
+
+## Related evidence
+
+- [SEO implementation and independent review](../107-rich-results-metadata/implementation.md)
+- [Earlier cache strategy](../84-ssr-cache-strategy/release.md)
+- [Publication procedure](../../docs/publication-guidelines.md)
