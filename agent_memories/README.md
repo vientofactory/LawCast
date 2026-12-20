@@ -24,6 +24,10 @@
 
 - [Discussion refresh motion](65-ui-layout-redesign/discussion-refresh-motion.md): static notice discussion refresh icon, single mouse-hover turn, no loading-state replay, reduced-motion/touch regressions and release proof.
 
+## Rich-result metadata
+
+- [Accuracy patch and verification](107-rich-results-metadata/implementation.md): WebPage/Legislation bill semantics, preserved BreadcrumbList, nonempty metadata fallbacks, obsolete SearchAction removal, SSR regression coverage and independent-copy rollback. Independent review found no blockers;120 responsive,150 interaction and28 accessibility cases passed. Three exact reviewed subjects registered with prior approvals preserved. Complete26-suite gate passed2074 cases including real-backend integration; signed main-target draft PRs frontend#252 and MCP#24 are open, with all CI checks passed. No merge or deployment.
+
 ## Crawling legal notice
 
 - [Research and implementation](96-crawling-legal-notice/research-and-implementation.md): source-backed legal notice, bill/public-domain distinction, search fair-use limits and unverified operational claims.
