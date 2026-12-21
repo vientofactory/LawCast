@@ -1,5 +1,7 @@
 # OG release candidate validation and worktree investigation
 
+> Historical release-candidate record. The [blocker repair](blocker-repair.md) records subsequent CPU accounting corrections and owner-approved backup/restore-verified worktree recovery.
+
 ## Candidates and review
 
 Backend 4.1.0 and frontend 4.2.8 are the current release candidates. The reviewed backend changes move the exact original layout/renderer into a bounded backend endpoint; the frontend keeps its public URL and streams only public PNGs. Rendering bounds, same-key coalescing, two-job admission, content LRU eviction, summary visibility, strict identifiers, error caching, service-origin forwarding and CORS metadata were reviewed together.
