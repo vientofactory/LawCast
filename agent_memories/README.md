@@ -1,5 +1,14 @@
 # Agent Memories
 
+- [Open Graph image cache review](109-og-image-cache-review/plan.md): production v48 rule/source tracing, anonymous MISS/HIT versus clearance-only DYNAMIC, ignored-query fragmentation, and staged eligibility/freshness improvements without adding another cache layer. Review only; production unchanged.
+- [OG clearance-only cache rollout](109-og-image-cache-review/rollout.md): v49 paired-rule eligibility repair, 28 paired platform traces, real-browser HIT 0/6 to 6/6, unchanged TTL/private/screenshot boundaries and independent-copy rollback. Uncached 503/1102 controls remain an explicit unresolved runtime limitation.
+- [OG release candidate validation](109-og-image-cache-review/release-validation.md): full backend runtime/integration checks, real local proxy/PNG concurrency proof, signed Draft PR, complete frontend hook gate in progress, and read-only investigation of 89-worktree release blockers.
+- [All LawCast cache error guard](109-og-image-cache-review/all-cache-error-guard.md): response v7 common non-200 no-store across frontend/backend, preserved 304 validation, immutable 404 HIT reproduction and exact-URL purge; existing unknown cached errors are not globally evicted.
+- [Public backend API cache rollout](109-og-image-cache-review/backend-api-cache.md): request v50/response v6, public JSON 60s and images/snapshot 300s, default private/error bypass, 37 paired traces, actual HIT/CORS/query/expiry proof; undeployed OG remains uncached 404.
+- [OG dev proxy CORS repair](109-og-image-cache-review/dev-proxy-cors.md): actual Nest `Vary: Origin` rejection reproduced; credentialless public image forwarding, real CORS fixtures, byte-identical live dev response and Chromium decode verified.
+- [Original OG visual parity](109-og-image-cache-review/visual-parity.md): original tree/Satori/Resvg ownership moved to backend; 12 exact tree/SVG/PNG and real-workerd matches, frozen goldens, full backend regressions, preserved edge proxy, and disclosed cold CPU variance. Local only.
+- [Local OG CPU budget repair](109-og-image-cache-review/local-cpu.md): native backend rendering with bounded admission/content cache, binary-only edge proxy, calibrated workerd CPU below 10ms, concurrent/fault regressions, full backend/pure frontend checks and independent-copy rollback. Local only; no deployment.
+
 이 폴더는 코딩 에이전트(GitHub Copilot, Claude Code, Codebuff 등)가 프로젝트를 이해하고 작업하면서 남긴 탐색 기록, 조사 결과, 구현 계획 등을 보관합니다.
 
 - [Signed release-train sequencing](106-release-train-sequencing/plan.md): live PR/ref inventory, preserved divergent header fix, conditional full-source publication and serialized backend/MCP/frontend deployment gates.
