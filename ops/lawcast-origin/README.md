@@ -19,6 +19,23 @@ The public backend and viento.me Bot Fight Mode remain unchanged. The server-onl
 6. Enable/start only `lawcast-origin.service`. Check TLS issuance and the original application's health. TLS renews within Caddy; no reminder or external automation is needed.
 7. Set server-only Pages bindings `API_SERVICE_URL` and `API_SERVICE_TOKEN` together, preserving every existing encrypted binding. Keep the old API_BASE_URL for explicit rollback. Deploy a frontend with service-origin support only after the backend snapshot release is live.
 
+## Cache contract and configuration updates
+
+All authenticated API transport responses retain `no-store`, except exact positive numeric `/api/notices/:num/og.png` GET/HEAD paths. Those paths preserve the controller's explicit cache policy and default to `no-store` when it is absent. Authentication failures still return 403/no-store before proxying. Backend image errors/private responses retain their opt-outs; the frontend continues rejecting private/no-store, cookies, unsupported Vary and non-PNG responses.
+
+Root backend deployments run `reload-config.sh` before the image change guard. It is a no-op for identical configuration. For changes it preserves a root-only original under `/var/backups/lawcast-origin/`, validates with the existing pinned binary and credential environment, swaps atomically, gracefully reloads through the private admin socket, and verifies a discovered real PNG, private archive no-store and unauthorized 403 over verified loopback TLS. A failure restores and reloads the original. It does not alter credentials, certificates, firewall rules or other services.
+
+## Tests
+
+From the project root, install the same pinned test runtime into a temporary directory and run the native Python suites:
+
+```bash
+export LAWCAST_TEST_CADDY="$(RUNNER_TEMP="$(mktemp -d)" bash .github/scripts/install-caddy-test.sh)"
+python3 -m unittest discover -s tests/ops -v
+```
+
+The installer verifies the official SHA512 manifest and version without system installation. Tests run the production Caddy route against a local upstream, preserving auth/header stripping and testing public/private/missing/failure/HEAD/write cases. Isolated command doubles also verify validation rejection and atomic rollback after reload or contract-check failures.
+
 ## Acceptance and rollback
 
 Verify missing/wrong credentials return 403, valid credentials return JSON over verified HTTPS, visitor IP forwarding remains unchanged, the credential is absent from browser responses, and cross-origin redirects are rejected. Re-run a genuine Google live URL test and read all sitemap children.

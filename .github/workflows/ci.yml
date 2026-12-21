@@ -154,6 +154,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install pinned origin contract test runtime
+        run: bash .github/scripts/install-caddy-test.sh
       - name: Validate deployment bootstrap before main
         run: |
           python3 -m py_compile .github/scripts/measure-production-idle.py
