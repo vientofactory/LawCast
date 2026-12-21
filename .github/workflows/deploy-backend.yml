@@ -84,6 +84,10 @@ jobs:
             echo "--- New HEAD ---"
             git log --oneline -1
 
+            # Origin cache contracts are independent of the backend image marker.
+            # This no-op/reload runs before the image guard, under the same transaction.
+            bash ops/lawcast-origin/reload-config.sh
+
             # Early exit before docker build when this push carries no actual
             # backend changes (per-service last-deploy record; replaces the old
             # LOCAL==REMOTE check, which skipped whichever deploy ran second on

@@ -19,8 +19,15 @@ lawcast-origin.viento.me {
 	}
 	route {
 		@unauthorized not header X-Lawcast-Service-Token {$LAWCAST_API_SERVICE_TOKEN}
-		header Cache-Control "no-store"
+		header @unauthorized Cache-Control "no-store"
 		respond @unauthorized "Forbidden" 403
+		# Only the public OG controller owns an upstream cache policy on this transport.
+		@notPublicOg not {
+			method GET HEAD
+			path_regexp publicOg ^/api/notices/[1-9][0-9]{0,15}/og\.png$
+		}
+		header @notPublicOg Cache-Control "no-store"
+		header ?Cache-Control "no-store"
 		@api path /api/*
 		reverse_proxy @api 127.0.0.1:3001 {
 			header_up -X-Lawcast-Service-Token
