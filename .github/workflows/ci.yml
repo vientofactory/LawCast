@@ -159,6 +159,7 @@ jobs:
           python3 -m py_compile .github/scripts/measure-production-idle.py
           python3 -m py_compile ops/container-reconcile/*.py
           python3 -m unittest discover -s tests/ops -v
+          python3 -m unittest discover -s ops/cloudflare-api-cache -p 'test_*.py' -v
           bash -n deploy.sh
           bash -n .github/scripts/install-wireguard.sh
           bash .github/scripts/install-wireguard.sh

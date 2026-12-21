@@ -1,5 +1,15 @@
 # Agent Memories
 
+- [Open Graph image cache review](109-og-image-cache-review/plan.md): production v48 rule/source tracing, anonymous MISS/HIT versus clearance-only DYNAMIC, ignored-query fragmentation, and staged eligibility/freshness improvements without adding another cache layer. Review only; production unchanged.
+- [OG clearance-only cache rollout](109-og-image-cache-review/rollout.md): v49 paired-rule eligibility repair, 28 paired platform traces, real-browser HIT 0/6 to 6/6, unchanged TTL/private/screenshot boundaries and independent-copy rollback. Uncached 503/1102 controls remain an explicit unresolved runtime limitation.
+- [OG release blocker repair](109-og-image-cache-review/blocker-repair.md): separates sampler overhead from strict request-CPU checks, scopes browser APT dependencies to the signed Ubuntu source, and records owner-approved full-backup/restore worktree recovery. Full local/Linux gates pass; all 62-worktree preflight checks are clean; ordered release in progress.
+- [OG release candidate validation](109-og-image-cache-review/release-validation.md): full backend runtime/integration checks, real local proxy/PNG concurrency proof, signed Draft PRs, full local frontend hook pass, remote cold-CPU/APT failures, and read-only investigation of 89-worktree release blockers.
+- [All LawCast cache error guard](109-og-image-cache-review/all-cache-error-guard.md): response v7 common non-200 no-store across frontend/backend, preserved 304 validation, immutable 404 HIT reproduction and exact-URL purge; existing unknown cached errors are not globally evicted.
+- [Public backend API cache rollout](109-og-image-cache-review/backend-api-cache.md): request v50/response v6, public JSON 60s and images/snapshot 300s, default private/error bypass, 37 paired traces, actual HIT/CORS/query/expiry proof; undeployed OG remains uncached 404.
+- [OG dev proxy CORS repair](109-og-image-cache-review/dev-proxy-cors.md): actual Nest `Vary: Origin` rejection reproduced; credentialless public image forwarding, real CORS fixtures, byte-identical live dev response and Chromium decode verified.
+- [Original OG visual parity](109-og-image-cache-review/visual-parity.md): original tree/Satori/Resvg ownership moved to backend; 12 exact tree/SVG/PNG and real-workerd matches, frozen goldens, full backend regressions, preserved edge proxy, and disclosed cold CPU variance. Local only.
+- [Local OG CPU budget repair](109-og-image-cache-review/local-cpu.md): native backend rendering with bounded admission/content cache, binary-only edge proxy, calibrated workerd CPU below 10ms, concurrent/fault regressions, full backend/pure frontend checks and independent-copy rollback. Local only; no deployment.
+
 이 폴더는 코딩 에이전트(GitHub Copilot, Claude Code, Codebuff 등)가 프로젝트를 이해하고 작업하면서 남긴 탐색 기록, 조사 결과, 구현 계획 등을 보관합니다.
 
 - [Signed release-train sequencing](106-release-train-sequencing/plan.md): live PR/ref inventory, preserved divergent header fix, conditional full-source publication and serialized backend/MCP/frontend deployment gates.
@@ -23,6 +33,11 @@
 - [npm install-script approvals](repo/npm-install-scripts.md): pinned frontend/backend installer decisions, npm 11 compatibility and Puppeteer cache diagnostics.
 
 - [Discussion refresh motion](65-ui-layout-redesign/discussion-refresh-motion.md): static notice discussion refresh icon, single mouse-hover turn, no loading-state replay, reduced-motion/touch regressions and release proof.
+
+## Frontend SEO and public HTML cache release
+
+- [Implementation and independent SEO review](107-rich-results-metadata/implementation.md): archived-bill semantics, missing-source descriptions, preserved keyboard focus, exact reviewed MCP subjects and retained original publication evidence.
+- [Signed release and production verification](108-public-html-cache-release/verification.md): frontend 4.2.7 plus MCP 0.7.5, preserved signed PRs, complete gates, exact Production SHA, NRT MISS/HIT/private bypass probes and scoped root follow-up with backend deferred.
 
 ## Crawling legal notice
 
@@ -341,7 +356,7 @@ agent_memories/
 
 ### `19-change-notification-exclusion/` — 백필 이벤트 알림 제외 계획
 
-- [Read-only shadow observation](19-change-notification-exclusion/shadow-observation.md): isolated live-DB observer, atomic cursor/context evidence, prospective sampling and fail-closed merge-review gates.
+- [Read-only shadow observation](19-change-notification-exclusion/shadow-observation.md): isolated live-DB observer, atomic cursor/context evidence, separate whole-event/digest-projection review cohorts and parity-checked evidence-preserving upgrades.
 
 - [전체 필드 설계·운영 분석](19-change-notification-exclusion/importance-filter-roadmap.md): 16개 추적 필드의 의미 판정 설계와 운영 DB 분석, 독립 프로토타입의 검증 기록.
 - [로컬 DB 전량 검증](19-change-notification-exclusion/local-history-refinement.md): 55,362개 이벤트의 고정 입력 비교, 위원회 표기 정규화와 정보 손실 방지 검증.
