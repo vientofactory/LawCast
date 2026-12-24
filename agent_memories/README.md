@@ -358,6 +358,9 @@ agent_memories/
 
 ### `19-change-notification-exclusion/` — 백필 이벤트 알림 제외 계획
 
+- [Outbound delivery journal](19-change-notification-exclusion/delivery-journal.md): internal recorder, private storage readiness and code-review evidence.
+- [Backend journal release](19-change-notification-exclusion/backend-journal-release.md): backend-only rollout, unchanged FE pointer, runtime configuration and deployment verification.
+
 - [Read-only shadow observation](19-change-notification-exclusion/shadow-observation.md): isolated live-DB observer, atomic cursor/context evidence, separate whole-event/digest-projection review cohorts and parity-checked evidence-preserving upgrades.
 
 - [전체 필드 설계·운영 분석](19-change-notification-exclusion/importance-filter-roadmap.md): 16개 추적 필드의 의미 판정 설계와 운영 DB 분석, 독립 프로토타입의 검증 기록.
