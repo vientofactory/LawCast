@@ -49,3 +49,86 @@ The first upgrade attempt exposed a root-owned `0700` bundle directory that the 
 The final observer source is `3f93b57ca5838ceeee3b83c6c239622a2019760d`; bundle SHA256 is `9f2c0366901c9bafe34ce78bd94d6f6c43ad2f1831424907d2f4cb410c1a3d22`. The replacement is healthy at `/root/lawcast/_workspace/notification-policy-shadow/20261216T060152Z`. All 60,937 original decision rows retain every original column, with zero missing/changed rows; cohort start/high-water/anchor are unchanged. Five operational containers retain identical IDs, images, start times and restart counts. The old observer is stopped as `lawcast-notification-shadow-previous-20261216T060152Z`.
 
 At `2026-12-16T06:03:17.403Z`, prospective eligible events remain 77, with zero whole-event suppressions. There are now **61 prospective delivered events with 62 omitted digest fields**, preserving 305 of their 367 input fields. Historical projection counts are separate: 3,815 events / 4,702 omitted fields. Both human review populations remain unreviewed, mechanical violations remain zero, and readiness remains HOLD. Local final gates pass 132 suites / 2,054 unit tests and six suites / 47 deterministic integration tests. The new status entry point is `_workspace/notification-shadow-projection-20261216/STATUS.sh`.
+
+## Measured compression refinement (2026-12-24)
+
+The old observer was healthy/current at cursor 63774, with 682 prospective eligible
+events after about 9.9 days. Its zero whole-event suppression was not a stopped
+filter: 322 participation transitions, 306 endings and one period change remained
+meaningful. It already omitted 322 fields from 320 mixed events. The production
+backend still does not apply the Draft candidate. Retained application logs expose
+29 completed change batches/32 successful category jobs, not a durable per-event
+provider receipt ledger; those counts do not establish message reduction.
+
+Policy v6 removes exact duplicate contentCommittee transitions only while retaining
+the primary committee change, recognizes headings glued to law-title quotes, and
+normalizes the observed Hangul middle-dot style pair. Paired replay of the same 682
+inputs retains every semantic event and all 682 events; omitted fields rise from
+322 to 646 and visible fields fall from 1972 to 1648 (16.4% fewer fields, not fewer
+messages). Missing initial proposal text and substantive changes remain visible.
+Increasing digest delays showed little modeled benefit and was not implemented.
+
+Source commit `4d969802dbb51defb622ebb2c035876bb1ae2604` updates Draft PR274.
+All 132 suites/2079 tests and six deterministic integration suites/47 tests pass.
+The first worktree run lacked the semantic-search counterpart; it passed after a
+read-only sibling link, with no assertion changes. Independent-copy rollback
+reproduces the original 333 selected tests. The actual bundle rejects policy-v6
+upgrade into v5 evidence and works on fresh evidence. A diagnostic GROUP BY later
+exhausted the bounded tmpfs; streaming verification passed without raising limits.
+
+New bundle SHA256 is `05a510c54755b237a3044b3357f238a37957773a6c5207a2222dbb451cf2ab82`.
+New run: `/root/lawcast/_workspace/notification-policy-shadow/20261224T053021Z`.
+It started at `2026-12-24T05:31:26.583Z`, initial high-water 63780. At final
+verification it is healthy, restart count 0, cursor 63780, with all 62171 source
+ID/hash pairs represented, zero missing/mismatched rows and zero mechanical
+violations. All stored decisions are v6; reviews remain zero and readiness HOLD.
+The old run is stopped and intact as
+`lawcast-notification-shadow-previous-20261224T053021Z`. No old observation age or
+review labels were inherited. Five production containers retain identical IDs,
+images, start times and restart counts. The production notification path is unchanged.
+
+Latest status entry point: `_workspace/notification-shadow-compression-20261224/STATUS.sh`.
+Full local verification, hashes, report, paired analysis and rollback evidence live
+in that same ignored directory. PR274 stays Draft; current main conflicts and
+final merged-tree CI remain pending, independently of the healthy shadow.
+
+
+## Main synchronization and minimum observer inventory (2026-12-24)
+
+Draft PR274 now includes main `f82fae654381f3165cef335335e09736c0a3b2e2`
+through signed feature merge `7a0028daa7c03c3a85912ceb93fb6f27837979d2`.
+The three CI/manifest/lock conflicts retain the latest main policy pin, main OG
+renderer and assets, and existing feature dependency versions. npm 11.13.0
+regenerates the combined lock; clean installation passes. All 52 main OG files
+match main bytes and all six policy/helper/observer/installer source hashes remain
+unchanged. The active observer therefore needs no restart or cohort reset.
+
+Merged-tree local Node24 gates pass: 136 suites/2,124 unit tests, six suites/47
+integration tests, lint, both TypeScript implementations and build, and agent
+guidelines. Independent baseline and rollback copies each pass the same 358
+selected notification tests. The merge has two preserved parents and a verified
+signature from primary `9E6D413B62D9507D20BFF5247D8F151D0BBB09A1`.
+Remote readback is MERGEABLE, Draft=true, autoMergeRequest=null. Final remote
+[CI run](https://github.com/vientofactory/LawCast-Backend/actions/runs/51521769587)
+passes Node22, Node24 and the required aggregate check, including real Redis
+migration verification on Node24. Both local and saved PR publication checks pass.
+
+A full Docker inventory finds only the active v6 observer and the stopped,
+exit-zero v5 predecessor `lawcast-notification-shadow-previous-20261224T053021Z`.
+This already is the minimum requested active-plus-rollback set: **zero containers
+were deleted**. Both immutable CLI bundle hashes match their recorded manifests;
+all four older evidence directories remain intact. No prune, volume/image
+removal, app restart or live backend deployment occurred. Five production app
+IDs/images/start times/restarts are byte-identical before and after this work.
+
+The active observer keeps its ID, start `2026-12-24T05:31:26.583Z`, high-water
+63,780 and bundle fingerprint. It is healthy with restart count zero. Cursor
+63,783 contains all 62,174 source ID/hash pairs, zero missing/mismatched rows and
+zero mechanical violations. Prospective eligible events and review labels remain
+zero, so HOLD still applies. An initial read-only bundle probe used the wrong
+filename; the corrected `observer.cjs` checksum probe passes without modifying
+remote state.
+
+Evidence, full commands, source archives, rollback script and PR readback:
+`_workspace/notification-main-sync-20261224/`. The existing v6 `STATUS.sh` remains
+the live status entry point. Main itself was not updated by this feature merge.
