@@ -1,5 +1,15 @@
 # Agent Memories
 
+- [Backend summary safe-refactor](113-ai-summary-style/safe-refactor.md): compiled pure style rules, named source stages and consolidated consumer result mapping; exact parity on 698 DB reasons and 30 saved provider responses; 139 suites / 1,880 tests passed, copy rollback verified.
+
+- [AI summary residual fixes](113-ai-summary-style/remaining-fixes.md): known no-candidate cases repaired, overview selection and connective/subheading cleanup; 20 new regressions, 139 suites / 1,871 tests; independent random 30 yields 25 source-faithful returns with five documented input blocks and remaining representation limits.
+
+- [AI summary final review](113-ai-summary-style/final-review.md): 14 extraction/filter regressions added; 139 suites / 1,851 tests passed; 50 fresh random DB reasons with a separate final 20-case holdout, 18 source-faithful returns and two documented coverage gaps.
+
+- [AI summary harness boundaries](113-ai-summary-style/harness-refactor.md): raw Ollama transport, pure input/output guardrails and domain execution separated without SDK dependencies; 60-source parity replay, real HTTP/DI contracts and copy-only rollback.
+
+- [AI summary style and factuality evaluation](113-ai-summary-style/evaluation.md): expanded filler guards, randomized source-preserving selection, 60 sampled DB reasons with a fresh final holdout of 20, 19 verbatim returns, one unavailable and two clarity/relevance limitations; baseline/source/rollback proof.
+
 - [Open Graph image cache review](109-og-image-cache-review/plan.md): production v48 rule/source tracing, anonymous MISS/HIT versus clearance-only DYNAMIC, ignored-query fragmentation, and staged eligibility/freshness improvements without adding another cache layer. Review only; production unchanged.
 - [OG clearance-only cache rollout](109-og-image-cache-review/rollout.md): v49 paired-rule eligibility repair, 28 paired platform traces, real-browser HIT 0/6 to 6/6, unchanged TTL/private/screenshot boundaries and independent-copy rollback. Uncached 503/1102 controls remain an explicit unresolved runtime limitation.
 - [OG production deployment verification](109-og-image-cache-review/deployment-verification.md): signed backend4.1.0/frontend4.2.8 releases, real ordered deployments, complete merged/main gates, corrected cold CPU7.00ms Linux, exact PNG/MISS-HIT/404 proof and preserved worktrees.
