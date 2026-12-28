@@ -1,5 +1,22 @@
 # Agent Memories
 
+- [Backend summary safe-refactor](113-ai-summary-style/safe-refactor.md): compiled pure style rules, named source stages and consolidated consumer result mapping; exact parity on 698 DB reasons and 30 saved provider responses; 139 suites / 1,880 tests passed, copy rollback verified.
+
+- [AI summary residual fixes](113-ai-summary-style/remaining-fixes.md): known no-candidate cases repaired, overview selection and connective/subheading cleanup; 20 new regressions, 139 suites / 1,871 tests; independent random 30 yields 25 source-faithful returns with five documented input blocks and remaining representation limits.
+
+- [AI summary final review](113-ai-summary-style/final-review.md): 14 extraction/filter regressions added; 139 suites / 1,851 tests passed; 50 fresh random DB reasons with a separate final 20-case holdout, 18 source-faithful returns and two documented coverage gaps.
+
+- [AI summary harness boundaries](113-ai-summary-style/harness-refactor.md): raw Ollama transport, pure input/output guardrails and domain execution separated without SDK dependencies; 60-source parity replay, real HTTP/DI contracts and copy-only rollback.
+
+- [AI summary style and factuality evaluation](113-ai-summary-style/evaluation.md): expanded filler guards, randomized source-preserving selection, 60 sampled DB reasons with a fresh final holdout of 20, 19 verbatim returns, one unavailable and two clarity/relevance limitations; baseline/source/rollback proof.
+
+- [Distributed crawl migration plan](112-distributed-crawl-network/plan.md): two-site LIKMS pilot, durable leases, PDF preservation and recovery tests. Design only.
+
+- [Client-only WebMCP adoption plan](111-webmcp-adoption/plan.md): six page-scoped public search/reading tools, existing UI/SSR/API ownership, native-version feasibility gate, bounded history/comparison follow-up and no protected writes. See [implementation and verification](111-webmcp-adoption/implementation-and-verification.md): draft binding and nine tools implemented locally, 195 pure tests passed, browser/native gates still pending. [Chrome entry-point repair](111-webmcp-adoption/chrome-registration-compatibility.md) follows the observed document-owned API; The [Chrome dictionary adapter](111-webmcp-adoption/chrome-tool-dictionary.md) follows the native top-level-description error; 202 pure tests pass, native discovery/invocation remains unverified.
+- [Chromeless server measurements](111-webmcp-adoption/chromeless-server-measurements.md): 202 pure and 12 compiled-server tests passed; 132 in-process requests, nine unchanged SSR pages and bounded history API reads; native/browser checks remain separate.
+
+- [Notice detail Agentic Browsing investigation](110-notice-agentic-cls/investigation.md): saved desktop CLS attribution, same-version public/Linux controls passing 3/3, reverted font experiments, detail cold-font/responsive regressions and an explicitly unresolved historical 0.144. Local tests only; no application-source change or deployment.
+
 - [Open Graph image cache review](109-og-image-cache-review/plan.md): production v48 rule/source tracing, anonymous MISS/HIT versus clearance-only DYNAMIC, ignored-query fragmentation, and staged eligibility/freshness improvements without adding another cache layer. Review only; production unchanged.
 - [OG clearance-only cache rollout](109-og-image-cache-review/rollout.md): v49 paired-rule eligibility repair, 28 paired platform traces, real-browser HIT 0/6 to 6/6, unchanged TTL/private/screenshot boundaries and independent-copy rollback. Uncached 503/1102 controls remain an explicit unresolved runtime limitation.
 - [OG production deployment verification](109-og-image-cache-review/deployment-verification.md): signed backend4.1.0/frontend4.2.8 releases, real ordered deployments, complete merged/main gates, corrected cold CPU7.00ms Linux, exact PNG/MISS-HIT/404 proof and preserved worktrees.

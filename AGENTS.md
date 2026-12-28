@@ -391,6 +391,15 @@ When the user requests npm package updates, agents MUST follow this workflow in 
 - Only delete short-lived feature branches (e.g. `feat/xxx`) that are not targets for other PRs
 - **Why**: Deleting a branch that serves as a PR base (like `dev`) causes GitHub to auto-close all PRs targeting it (e.g. Renovate dependency updates)
 
+### Working Checkout and Completion
+
+- **Use the current working checkout by default.** Create or switch to the required feature branch in the workspace the user is using. Do not create a separate publication worktree merely to leave that workspace unchanged or dirty.
+- **Retain an old checkout or worktree only when the user explicitly requests it.** A general commit, push, PR or cleanup request does not imply a request to preserve the original workspace as a separate snapshot.
+- **Reconcile the active checkout after publishing.** Verify the remote commit SHA and the published file contents, then make already committed and pushed task files clean in the active workspace. A clean auxiliary worktree alone is not completion. Keep the active branch aligned with the verified published branch; do not leave duplicate task changes as modified or untracked files.
+- **Do not discard unpublished work.** Inventory staged, unstaged and untracked changes before reconciliation. Carry unrelated unpublished edits forward in place, including overlapping lockfile changes; resolve overlaps explicitly instead of overwriting them. Do not use a blanket reset, clean, discard or stash to conceal unresolved work.
+- **Distinguish submodule contents from gitlink changes.** A clean submodule checkout can still differ from the root's recorded pointer. Do not publish unreleased submodule pointers merely to remove that root status; report such differences separately.
+- **Temporary worktrees are not the default completion location.** If an isolated check requires one, reconcile the active checkout afterward and remove only task-created auxiliary worktrees that are verified clean and fully published, unless the user explicitly asks to retain them. Do not remove other worktrees as incidental cleanup.
+
 ### Commit Rules
 
 - **Always create a feature branch** before making changes (e.g. `feat/color-scheme-fix`, `fix/theme-conflict`)
@@ -583,7 +592,7 @@ gh run list --repo vientofactory/lawcast --branch main --limit 3
 
 - The script deterministically discovers the root and all repositories beneath the workspace, including ignored independent checkouts such as `embedding-map`, then checks every linked worktree, including paths outside this workspace. It checks recursive submodule initialization/pointer consistency and staged, unstaged and untracked changes. It continues after dirty/error results to report the remaining repositories; it never changes Git state or files in the repositories.
 - Exit 0 and `RESULT CLEAN` are required. Exit 1 means dirty state or an inspection error; exit 2 means invalid invocation/setup. Missing/inaccessible worktrees, unborn HEADs and discovery errors fail closed. Include the script command, exit status and complete path/HEAD/result output in the completion report. A healthy production deployment does not waive this gate. The optional workspace-root argument exists for fixture tests or an explicit alternate workspace, not to narrow the deployment inventory.
-- Preserve existing work. Do not use reset, clean, discard, stash or worktree removal merely to make this gate pass. Publish remaining changes through their owning reviewed/signed workflow, or report the unresolved paths and wait for their owner's resolution. If a final check or report creates new tracked/untracked files, reconcile them and rerun the complete gate before reporting completion.
+- Follow [Working Checkout and Completion](#working-checkout-and-completion): reconcile published work into the active checkout rather than retaining a stale dirty workspace by default. Do not erase unpublished work with reset, clean, discard, stash or worktree removal merely to make this gate pass. Publish remaining changes through their owning reviewed/signed workflow, or report the unresolved paths and wait for their owner's resolution. If a final check or report creates new tracked/untracked files, reconcile them and rerun the complete gate before reporting completion.
 
 > **NEVER commit directly to `main` in submodules.**
 > **NEVER skip the root repo submodule update — production deploys pull from root `main`.**
